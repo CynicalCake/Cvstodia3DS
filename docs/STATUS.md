@@ -17,11 +17,17 @@ La prueba física cubrió el arranque, el render sintético y la salida.
 - [x] El Penitente se vio en la New Nintendo 3DS física el 12 de diciembre de 2026. La foto muestra la carga junto a `boot.3dsx` desde `sdmc:/3ds/cvstodia-m1-prueba/`, frame `60 × 66`, recorte `56 × 62`, pivote `(39.06, 63.90)` y PPU `32`. Véase la [evidencia de hardware de M1](engine/M1.md#resultado-en-hardware).
 - [x] Las ramas de motor y conversión se integraron con sus historiales.
 
-## M2 · Franja real validada, sala completa pendiente
+## M2 completado
 
 - [x] El visor cargó el paquete sintético compartido en New 3DS física. El responsable del proyecto confirmó desplazamiento de cámara y parallax.
 - [x] La franja real de `D17Z01S01` se recorrió en New 3DS física el 12 de diciembre de 2026. La foto registra 59,8 FPS, media de 16,71 ms, máximo de 18,48 ms, pico de 141 piezas dibujadas, 16 MiB de texturas y 2,83 s de carga. Véase el [registro de hardware de M2](engine/M2.md#resultados-en-hardware).
-- [ ] Ampliar el paquete local al recorrido visual completo y validar sus límites, cobertura y coste en host.
-- [ ] Repetir el recorrido y la medición en la New 3DS física con el paquete completo. Véase el [encargo vigente](M2.md#tramo-vigente--recorrido-completo).
+- [x] Ampliar el paquete local al recorrido visual completo y validar sus límites, cobertura y coste en host y Azahar.
+- [x] El paquete estático completo se recorrió en la New 3DS física. La foto registra 59,8 FPS, media de 16,73 ms, máximo de 26,53 ms, pico de 159 piezas dibujadas, 18 MiB de texturas y 3,16 s de carga. Véase el [registro del paquete completo](engine/M2.md#medición-física-del-paquete-completo).
+
+## M3 en preparación
+
+- [ ] Probar en host la simulación de movimiento y la geometría sintética compartida.
+- [ ] Integrar una muestra real de colisiones y las animaciones mínimas con el visor.
+- [ ] Validar el control y el tiempo por frame en New 3DS física. Véase el [contrato y los puntos de cruce de M3](M3.md).
 
 Las herramientas Windows extraídas están en `E:\Proyectos\3ds-ports\Herramientas`. Se identificaron AssetRipper 2.0.0, ILSpy 11.3.0.10298 y el núcleo Azahar libretro para Windows. El núcleo requiere un frontend compatible y queda disponible para diagnóstico.

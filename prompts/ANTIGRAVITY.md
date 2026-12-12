@@ -1,6 +1,6 @@
 # Prompt inicial — Antigravity (M0)
 
-M0 y M1 están completados y la franja real de M2 pasó en consola. Para el trabajo vigente, lee [el encargo de Antigravity para el recorrido completo](../docs/M2.md#antigravity--ampliar-el-paquete-local). El prompt de abajo es el registro de M0.
+M0, M1 y M2 están completados. Para el trabajo vigente, lee [el encargo de Antigravity en M3](../docs/M3.md#encargo-para-antigravity) y los puntos de cruce de ese documento. El prompt de abajo es el registro de M0.
 
 Trabaja únicamente en `antigravity-workspace`, rama `research`. Lee AGENTS.md y docs/STATUS.md. Te encargas del análisis técnico de Blasphemous (2019) y la futura conversión de recursos. Codex trabaja en infraestructura y motor; no lo dupliques.
 

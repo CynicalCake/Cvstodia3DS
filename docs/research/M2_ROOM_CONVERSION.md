@@ -185,7 +185,7 @@ Verificado mediante `project_piece_screen` en `min_x = 320.0`, `ref_x = 576.0` y
 
 ## 5. Paquete Completo Estático de `D17Z01S01` (`local-assets/m2/full/`)
 
-Ampliación conforme al tramo vigente de [docs/M2.md](../M2.md#tramo-vigente--recorrido-completo), reutilizando los mismos datos extraídos de la build `20206233`, origen `(-1006.0, 48.0)`, alineamiento respecto a `ParallaxController`, capas y orden que la franja (`local-assets/m2/strip/` se conserva intacta para referencia).
+Ampliación conforme al tramo final de [docs/M2.md](../M2.md#tramo-final--recorrido-completo), reutilizando los mismos datos extraídos de la build `20206233`, origen `(-1006.0, 48.0)`, alineamiento respecto a `ParallaxController`, capas y orden que la franja (`local-assets/m2/strip/` se conserva intacta para referencia).
 
 ### 5.1 Comando reproducible y alcance
 
@@ -247,4 +247,3 @@ Proyectando todas las piezas con sus tamaños reales de subtextura sobre el view
 | Inferior centro `(576, 1184)` | `150` | `[1, 31, 10, 96, 12]` | Nave inferior completa |
 | Inferior derecha `(1472, 1184)` | `103` | `[1, 27, 8, 55, 12]` | Salida derecha y primer plano inferior |
 | Pico de barrido `(320, 1108)` | `155` | `[4, 32, 10, 95, 14]` | Máximo de piezas simultáneas en malla cada `32 px` |
-

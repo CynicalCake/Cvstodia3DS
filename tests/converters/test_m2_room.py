@@ -379,4 +379,3 @@ def test_2d_vertical_bounds_and_y_parallax_clamping(tmp_path: Path):
             cvly["ref_x"], cvly["ref_y"], 576.0, 2500.0, bounds
         )
         assert y_over == pytest.approx(y_bot)
-
