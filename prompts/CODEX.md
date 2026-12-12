@@ -1,5 +1,7 @@
 # Prompt inicial — Codex (M0)
 
+M0 está completado. Para el encargo vigente, lee [M1 — Codex](../docs/M1.md#codex--engine).
+
 Trabaja únicamente en `codex-workspace`, rama `engine`. Lee AGENTS.md y docs/STATUS.md. Estás encargado de infraestructura y motor nativo de Cvstodia3DS. Antigravity investiga el juego y los conversores en paralelo.
 
 1. Verifica entorno y rutas, confirma commit de HK3DS, comprueba GCC y documenta la incompatibilidad GLIBC_2.36. Propón la solución más segura: Ubuntu 24.04 separado en E: (o alternativa justificada), sin modificar Ubuntu actual, glibc ni Docker. Solicita aprobación para instalar o cambiar el sistema. Verifica VHDX de la nueva distro en E: y registra versiones. Instala solo dependencias justificadas tras aprobación; si hay errores detente y documenta.

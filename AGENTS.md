@@ -1,18 +1,18 @@
 # Cvstodia3DS — instrucciones compartidas
 
 ## Objetivo y alcance
-Port homebrew nativo no oficial de Blasphemous (2019) para New Nintendo 3DS, a partir de una copia legítima de Steam con DLC. Preservar jugabilidad, pixel art y ambientación. El objetivo actual es M0: investigación y entorno reproducible, no el juego completo. M1 será un sprite en hardware real; después habitación, movimiento, combate y primer jefe. 30 FPS estables como objetivo inicial, sujetos a medición.
+Port homebrew nativo no oficial de Blasphemous (2019) para New Nintendo 3DS, a partir de una copia legítima de Steam con DLC. Preservar jugabilidad, pixel art y ambientación. M0 está completado. El objetivo actual es [M1, un sprite en hardware real](docs/M1.md). Después siguen habitación, movimiento, combate y primer jefe. El objetivo inicial es 30 FPS estables, sujetos a medición.
 
 ## Ubicaciones
 - Raíz general Windows: `E:\Proyectos\3ds-ports\cvstodia3ds`.
 - WSL: `/mnt/e/Proyectos/3ds-ports/cvstodia3ds`.
 - Repositorio principal: `project/`; worktrees hermanos `codex-workspace/` y `antigravity-workspace/`.
 - Referencia externa, solo lectura: `references/HK3DS/`, commit `2425ca1c789df591b65e468b56dc8c8b1b96cd5d` (confirmar con git rev-parse HEAD).
-- Herramientas Windows: `tools/`; recursos originales y derivados privados: `local-assets/`; builds de prueba: `artifacts/`. Son carpetas hermanas del repositorio y de los worktrees, no subcarpetas de estos.
-- Localizar la instalación de Steam sin modificarla. No asumir rutas ni versión del juego.
+- Herramientas Windows ya extraídas: `E:\Proyectos\3ds-ports\Herramientas`. Recursos originales y derivados privados: `local-assets/`. Builds de prueba: `artifacts/`. Estas rutas quedan fuera del repositorio y los worktrees.
+- La instalación Steam auditada está en `E:\SteamLibrary\steamapps\common\Blasphemous`, BuildID `20206233`. Confirmar la build al repetir una extracción. Trabajar en solo lectura.
 
 ## Entorno conocido
-Windows 11, WSL2 Ubuntu 22.04.5 LTS (distribución `Ubuntu`, usuario `carlos`, VHDX en `E:\WSL\Ubuntu`). Dependencias apt instaladas y recuperadas tras desconexión USB. devkitARM r68, GCC 16.1.0, libctru 2.7.1, Citro2D 1.7.0, Citro3D 1.7.1 instalados. GCC falla por `GLIBC_2.36 not found` (Ubuntu 22.04 usa 2.35). El compilador no está validado. Propuesta: Ubuntu 24.04 separado en E: con glibc 2.39; no tocar el Ubuntu existente ni Docker; confirmar primero con el usuario antes de instalar. El instalador oficial respondió 403 a wget normal y funcionó con User-Agent alternativo. No deshabilitar firmas ni modificar glibc manualmente. El SSD externo sufrió una desconexión, vigilar I/O y detener escrituras ante errores. No trasladar nada grande a C: sin permiso. No desconectar E: con WSL activo.
+Windows 11 y WSL2. Compilar en `Cvstodia-M0` como `cvstodia` con Ubuntu 24.04.5, glibc 2.39 y devkitARM r68, según [el informe de entorno](docs/engine/ENVIRONMENT.md). El Ubuntu 22.04 original conserva glibc 2.35 y dispone de `tex3ds` 2.3.0 para la conversión offline. El SSD externo sufrió una desconexión. Detener escrituras si reaparecen errores de E/S. Mantener los VHDX en E: y apagar WSL antes de desconectar esa unidad.
 
 ## Colaboración y límites
 - Codex: rama `engine`, escribe en `engine/`, `platform/`, `scripts/build/`, `tests/engine/`, `docs/engine/` y `docs/ARCHITECTURE-DRAFT.md`.

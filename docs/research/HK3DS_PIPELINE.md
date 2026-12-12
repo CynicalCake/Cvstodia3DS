@@ -40,9 +40,9 @@ Pasos de `tools/build.py`:
   - AnimFrames: `u16 frame, u16 flags` (bit 0 = trigger event).
   - Names: `char name[32], u16 frame, u16 pad`.
 
-### 2.3 Datos de sala `HKRM` v2 (`tools/build_room.py`, `source/room.h`)
-- Header: `'HKRM'`, `u16 version=2, w, h, nents`, `f32 spawnx, spawny`, `char music[32], ambience[32], title[32], subtitle[32]`.
-- Grid de colisión sólido: `h` filas (bottom-up) de `ceil(w / 8)` bytes empaquetados a bit (1 bit por celda).
+### 2.3 Datos de sala `HKRM` v3 (`tools/build_room.py`, `source/room.c`)
+- Header: `'HKRM'`, `u16 version=3, w, h, nents`, `f32 spawnx, spawny`, `char music[32], ambience[32], title[32], subtitle[32]`, `u16 res=4, reservado=0`.
+- Grid de colisión sólido: `h × res` filas (bottom-up) de `ceil(w × res / 8)` bytes empaquetados a bit (1 bit por celda).
 - Entidades (`RoomEnt`): `u8 kind, ai`, `u16 pad`, `f32 x, y, w, h`, `s16 hp, geo`, `char name[32], target[32], extra[96]`.
 
 ### 2.4 Capas horneadas `HKLY` / `HKL2` (`tools/bake_scene.py`, `tools/lyr_v2.py`, `source/room.c`)

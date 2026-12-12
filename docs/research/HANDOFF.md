@@ -4,6 +4,8 @@
 > **Fecha**: 2026-12-12  
 > **Referencia HK3DS verificada**: `2425ca1c789df591b65e468b56dc8c8b1b96cd5d` (`git rev-parse HEAD`)
 
+La revisión conjunta localizó las herramientas ya extraídas y acordó el contrato del primer sprite. Véanse el [estado actualizado](../STATUS.md) y el [encargo de M1](../M1.md).
+
 ---
 
 ## 1. Resumen de Entregables Producidos

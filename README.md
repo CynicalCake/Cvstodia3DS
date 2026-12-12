@@ -1,5 +1,5 @@
 # Cvstodia3DS
 
-Proyecto experimental de port homebrew no oficial de Blasphemous (2019) para New Nintendo 3DS. No afiliado a los titulares del juego. Actualmente M0: investigación y entorno de desarrollo. No contiene recursos originales del juego.
+Proyecto experimental de port homebrew no oficial de Blasphemous (2019) para New Nintendo 3DS. No afiliado a los titulares del juego. El homebrew sintético de M0 se validó en una New Nintendo 3DS física. El siguiente hito es mostrar un sprite convertido desde una copia local del juego.
 
-Leer `AGENTS.md`, `docs/STATUS.md` y el prompt correspondiente en `prompts/`. Las rutas de trabajo y límites se detallan allí. Este repositorio inicial no contiene un motor funcional ni afirma que el juego pueda portearse completo.
+Consulta el [estado del proyecto](docs/STATUS.md), el [contrato y los encargos de M1](docs/M1.md) y las [instrucciones compartidas](AGENTS.md). Los recursos originales y sus derivados se gestionan fuera del repositorio.

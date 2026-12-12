@@ -12,7 +12,7 @@
 | Verificación del paquete | Cabecera 3DSX, SMDH incrustado y ausencia de RomFS incrustada. El verificador rechazó una cabecera truncada, un SMDH truncado y un offset RomFS agregado a la copia en memoria. |
 | Repetición | Una recompilación forzada dio el mismo SHA-256 de la `.3dsx`. La siguiente invocación de `make` reutilizó el build sin cambios. |
 | Emulador | Queda pendiente. No se encontró Azahar/Citra en las herramientas del proyecto, los programas instalados consultados o el PATH de los entornos comprobados. |
-| New Nintendo 3DS física | Pendiente de prueba por el usuario. Las cifras de rendimiento, memoria y latencia quedan por medir en las fases que las requieran. |
+| New Nintendo 3DS física | Prueba confirmada por el usuario el 12 de diciembre de 2026. Arrancó desde Homebrew Launcher, mostró `Modelo: New 3DS` y ambas pantallas, las figuras se movieron y START regresó al launcher. Véase el [estado de M0](../STATUS.md). |
 
 ## Reproducir desde PowerShell
 

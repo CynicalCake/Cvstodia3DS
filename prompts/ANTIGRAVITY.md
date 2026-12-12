@@ -1,5 +1,7 @@
 # Prompt inicial — Antigravity (M0)
 
+M0 está completado. Para el encargo vigente, lee [M1 — Antigravity](../docs/M1.md#antigravity--research).
+
 Trabaja únicamente en `antigravity-workspace`, rama `research`. Lee AGENTS.md y docs/STATUS.md. Te encargas del análisis técnico de Blasphemous (2019) y la futura conversión de recursos. Codex trabaja en infraestructura y motor; no lo dupliques.
 
 1. Localiza la instalación legítima de Steam y las herramientas de análisis en tools/. Si falta alguna, indica descarga oficial y solicita permiso antes de instalar. Registra versión/build, Unity, backend de scripting y estructura. Trabaja en lectura; no modificar archivos originales ni eludir DRM.
