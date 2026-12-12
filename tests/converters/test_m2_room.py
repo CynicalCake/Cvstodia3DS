@@ -323,3 +323,60 @@ def test_cli_m2_synthetic_end_to_end_with_tex3ds(tmp_path: Path):
     assert any(p["page"] == 1 for p in parsed["pieces"])
     assert any(p["subtexture"] > 0 for p in parsed["pieces"])
     assert cli_main(["inspect", str(cvly_p)]) == 0
+
+
+def test_2d_vertical_bounds_and_y_parallax_clamping(tmp_path: Path):
+    """Verify full-room 2D camera bounds (min_y < max_y) and per-layer Y parallax + clamping."""
+    tile = Image.new("RGBA", (32, 32), (120, 80, 160, 255))
+    tile_p = tmp_path / "tile.png"
+    tile.save(tile_p)
+
+    bounds = (320.0, 308.0, 1472.0, 1184.0)
+    manifest = {
+        "ref_camera": [576.0, 1024.0],
+        "camera_bounds": list(bounds),
+        "layers": [
+            {"name": "bg_static", "parallax_x": 0.0, "parallax_y": 0.5, "pieces": [{"image": str(tile_p), "x": 576.0, "y": 500.0}]},
+            {"name": "bg_mid", "parallax_x": 0.5, "parallax_y": 0.75, "pieces": [{"image": str(tile_p), "x": 576.0, "y": 500.0}]},
+            {"name": "mg", "parallax_x": 1.0, "parallax_y": 1.0, "pieces": [{"image": str(tile_p), "x": 576.0, "y": 500.0}]},
+        ],
+    }
+    manifest_p = tmp_path / "m2_2d.json"
+    manifest_p.write_text(json.dumps(manifest), encoding="utf-8")
+
+    report = convert_m2_room(manifest_p, tmp_path / "out", tex3ds_atlas_runner=_fake_atlas_runner)
+    cvly = report["cvly"]
+    assert (cvly["min_x"], cvly["min_y"], cvly["max_x"], cvly["max_y"]) == bounds
+
+    # Moving Y from ref 1024 -> 308 (delta = -716) shifts screen Y by -parallax_y * (-716) * 5/8 = +447.5 * parallax_y
+    expected_dy = [447.5 * 0.5, 447.5 * 0.75, 447.5 * 1.0]
+    for idx, layer in enumerate(cvly["layers"]):
+        piece = cvly["pieces"][layer["first_piece"]]
+        _, y_ref = project_piece_screen(
+            piece["x"], piece["y"], layer["parallax_x"], layer["parallax_y"],
+            cvly["ref_x"], cvly["ref_y"], 576.0, 1024.0, bounds
+        )
+        _, y_top = project_piece_screen(
+            piece["x"], piece["y"], layer["parallax_x"], layer["parallax_y"],
+            cvly["ref_x"], cvly["ref_y"], 576.0, 308.0, bounds
+        )
+        assert (y_top - y_ref) == pytest.approx(expected_dy[idx])
+
+        # Clamping at top (min_y = 308) and bottom (max_y = 1184)
+        assert clamp_camera(100.0, 0.0, *bounds) == (320.0, 308.0)
+        assert clamp_camera(2000.0, 2000.0, *bounds) == (1472.0, 1184.0)
+        _, y_under = project_piece_screen(
+            piece["x"], piece["y"], layer["parallax_x"], layer["parallax_y"],
+            cvly["ref_x"], cvly["ref_y"], 576.0, -500.0, bounds
+        )
+        assert y_under == pytest.approx(y_top)
+        _, y_bot = project_piece_screen(
+            piece["x"], piece["y"], layer["parallax_x"], layer["parallax_y"],
+            cvly["ref_x"], cvly["ref_y"], 576.0, 1184.0, bounds
+        )
+        _, y_over = project_piece_screen(
+            piece["x"], piece["y"], layer["parallax_x"], layer["parallax_y"],
+            cvly["ref_x"], cvly["ref_y"], 576.0, 2500.0, bounds
+        )
+        assert y_over == pytest.approx(y_bot)
+
