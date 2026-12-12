@@ -1,18 +1,23 @@
 #include <3ds.h>
 #include <citro2d.h>
+#include <errno.h>
+#include <limits.h>
 #include <stdio.h>
 #include <stdlib.h>
 
 #include "cvsm.h"
+#include "sprite_path.h"
 
-#define SPRITE_DIRECTORY "sdmc:/3ds/cvstodia-m1/"
 enum { SCREEN_WIDTH = 400, SCREEN_HEIGHT = 240, ANCHOR_X = 200, ANCHOR_Y = 120 };
 
-static const char *read_descriptor(CvsmDescriptor *descriptor)
+static const char *read_descriptor(const char *path, CvsmDescriptor *descriptor)
 {
-    FILE *file = fopen(SPRITE_DIRECTORY "sprite.cvsm", "rb");
-    if (!file)
+    FILE *file = fopen(path, "rb");
+    if (!file) {
+        const int open_error = errno;
+        printf("Error de SD: %s (%d)\n", strerror(open_error), open_error);
         return "No se pudo abrir sprite.cvsm.";
+    }
 
     uint8_t bytes[CVSM_SIZE + 1];
     const size_t size = fread(bytes, 1, sizeof(bytes), file);
@@ -94,10 +99,17 @@ static const char *display_sprite(C2D_SpriteSheet sheet, const CvsmDescriptor *d
     return NULL;
 }
 
-static const char *run_sprite(void)
+static const char *run_sprite(const char *launch_path)
 {
+    char descriptor_path[PATH_MAX + 1];
+    char texture_path[PATH_MAX + 1];
+    if (!sprite_path(descriptor_path, sizeof(descriptor_path), launch_path, "sprite.cvsm") ||
+        !sprite_path(texture_path, sizeof(texture_path), launch_path, "sprite.t3x"))
+        return "La ruta de los archivos es demasiado larga.";
+
+    printf("Datos: %s\n\n", descriptor_path);
     CvsmDescriptor descriptor;
-    const char *error = read_descriptor(&descriptor);
+    const char *error = read_descriptor(descriptor_path, &descriptor);
     if (error)
         return error;
     if (!C3D_Init(C3D_DEFAULT_CMDBUF_SIZE))
@@ -106,11 +118,13 @@ static const char *run_sprite(void)
     error = "No se pudo iniciar Citro2D.";
     if (C2D_Init(128)) {
         C2D_Prepare();
-        C2D_SpriteSheet sheet = C2D_SpriteSheetLoad(SPRITE_DIRECTORY "sprite.t3x");
-        error = "No se pudo cargar sprite.t3x.";
+        C2D_SpriteSheet sheet = C2D_SpriteSheetLoad(texture_path);
         if (sheet) {
             error = display_sprite(sheet, &descriptor);
             C2D_SpriteSheetFree(sheet);
+        } else {
+            printf("%s\n", texture_path);
+            error = "No se pudo cargar sprite.t3x.";
         }
         C2D_Fini();
     }
@@ -118,15 +132,15 @@ static const char *run_sprite(void)
     return error;
 }
 
-int main(void)
+int main(int argc, char *argv[])
 {
     gfxInitDefault();
     consoleInit(GFX_BOTTOM, NULL);
     printf("Cvstodia3DS M1\n\n");
 
-    const char *error = run_sprite();
+    const char *error = run_sprite(argc > 0 ? argv[0] : NULL);
     if (error) {
-        printf("%s\n\nSD:/3ds/cvstodia-m1/\nPulsa START para salir.\n", error);
+        printf("%s\n\nPon ambos archivos junto al .3dsx.\nPulsa START para salir.\n", error);
         while (aptMainLoop()) {
             hidScanInput();
             if (hidKeysDown() & KEY_START)
