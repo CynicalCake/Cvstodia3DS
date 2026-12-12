@@ -83,3 +83,20 @@ Para cerrar el contrato de M1 (un sprite animado en hardware real) y preparar M2
 4. **Representación de arte de sala en M2 (`D17Z01S01`)**: ¿Implementará `engine/` un caché de tiles horneados `128×128` (`zlib` por tile estilo `HKL2`) desde el inicio, o prefiere para el primer hito de habitación (`1920×1408` px) páginas `.cvsp`/tileset sin streaming por tile?
 5. **Tiempos de animación Mecanim**: En `AnimStepRecord`, ¿es cómodo trabajar con **`duration_ms` (`u16`)** por keyframe (soporta pasos irregulares de Unity `AnimationClip`), o prefiere `f32` segundos?
 6. **Colisiones de M2**: ¿Le resulta práctico a `engine/` consumir la lista de `ColliderRecord` (`SOLID_AABB`, `ONEWAY_UP`, `SLOPE_RIGHT/LEFT`, `CLIFF_LEDGE`) directamente, o necesita además un grid espacial acelerado precalculado por el conversor?
+
+---
+
+## 6. Actualización M1 — Muestra del Penitente, `CVSM` + `sprite.t3x` y Fixture Sintético
+
+Tras incorporar `main` (`145f2a0`) y leer [docs/M1.md](../M1.md), se implementó y validó el conversor M1 ([M1_SPRITE_CONVERSION.md](file:///e:/Proyectos/3ds-ports/cvstodia3ds/antigravity-workspace/docs/research/M1_SPRITE_CONVERSION.md)):
+
+- **Conversor y CLI**: [m1_sprite.py](file:///e:/Proyectos/3ds-ports/cvstodia3ds/antigravity-workspace/converters/cvstodia_conv/m1_sprite.py), subcomandos `m1-sprite`, `m1-synthetic` e `inspect` en [cli.py](file:///e:/Proyectos/3ds-ports/cvstodia3ds/antigravity-workspace/converters/cvstodia_conv/cli.py), invocando `tex3ds -f rgba8 -z none` en WSL `Ubuntu` (`tex3ds v2.3.0`).
+- **Pruebas unitarias sintéticas**: [test_m1_sprite.py](file:///e:/Proyectos/3ds-ports/cvstodia3ds/antigravity-workspace/tests/converters/test_m1_sprite.py) — `10 passed` en `pytest` (incluyendo ejecución real de `tex3ds`).
+- **Datos compartidos con `engine` (verificados)**:
+  - **Fixture sintético** (`16×24`, recorte `(3,5,9,13)`, pivote `(7.5,22.0)`, PPU `32`, offset `(-4.5,-17.0)`):
+    - `sprite.cvsm` (32 B hex): `4356534d01000000100018000300050009000d000000f0400000b04100000042`
+    - `sprite.t3x`: `1,045` B (SHA-256 `B9FF76B733D338161013FB6C96D77B96958E3AB1C2908DEEF488842A2FF7E30E`)
+  - **Muestra real del Penitente** (BuildID `20206233`, `resources.assets` `PathID 2597` `penitent_guardSlide_back_to_idle_0`, extraída vía `AssetRipper.GUI.Free.exe` `2.0.0.0`, guardada fuera de Git en `local-assets/m1/out_penitent/`):
+    - Original `60×66`, recorte `(2, 2, 56, 62)`, pivote top-left `(39.059196, 63.897610)` (desde Unity `m_Pivot=(0.65137064, 0.030742817)`), PPU `32.0`, offset `(-37.059196, -61.897610)`.
+    - `sprite.cvsm` (32 B hex): `4356534d010000003c0042000200020038003e009e3c1c4227977f4200000042` (SHA-256 `2CC09BA1F8506CC5F7E9E196AB7058D605D2957690E25C275908CD5F02560AFA`).
+    - `sprite.t3x`: `16,405` B (SHA-256 `D980E10A9E951766C20AACD3003A61852F342CF0FF6A84896644589860C78891`).
