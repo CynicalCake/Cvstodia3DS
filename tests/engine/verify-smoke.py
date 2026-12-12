@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check the ELF and the asset-free 3DSX package produced by the M0 build."""
+"""Check an ARM homebrew ELF and its 3DSX package without embedded assets."""
 
 import argparse
 from pathlib import Path
@@ -34,16 +34,17 @@ def verify_3dsx(path):
     if package[smdh_offset:smdh_offset + 4] != b"SMDH" or smdh_end != len(package):
         raise ValueError(f"{path.name}: missing or malformed SMDH")
     if romfs_offset != 0:
-        raise ValueError(f"{path.name}: the smoke test must have no embedded RomFS")
+        raise ValueError(f"{path.name}: expected no embedded RomFS")
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output_dir", type=Path)
+    parser.add_argument("--target", default="cvstodia-m0")
     args = parser.parse_args()
     try:
-        verify_elf(args.output_dir / "cvstodia-m0.elf")
-        verify_3dsx(args.output_dir / "cvstodia-m0.3dsx")
+        verify_elf(args.output_dir / f"{args.target}.elf")
+        verify_3dsx(args.output_dir / f"{args.target}.3dsx")
     except (OSError, ValueError) as error:
         parser.exit(1, f"{error}\n")
     print("OK: ARM ELF32, 3DSX and embedded SMDH, no embedded RomFS")
