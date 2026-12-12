@@ -1,0 +1,29 @@
+# Private original/derived game files (defense in depth; keep outside repo)
+/local-assets/
+/original/
+/extracted/
+/decompiled/
+/references/
+/tools-local/
+/romfs/
+# Output and local configuration
+/build/
+/dist/
+/artifacts/
+/work/
+*.3dsx
+*.cia
+*.elf
+*.romfs
+*.o
+*.dll
+*.exe
+*.assets
+*.bundle
+*.vhdx
+*.log
+.env
+.env.*
+config.local.json
+__pycache__/
+.venv/
