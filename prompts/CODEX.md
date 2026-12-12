@@ -1,6 +1,6 @@
 # Prompt inicial — Codex (M0)
 
-M0 está completado. Para el encargo vigente, lee [M1 — Codex](../docs/M1.md#codex--engine).
+M0 y M1 están completados. Para el trabajo vigente, lee [el encargo de Codex en M2](../docs/M2.md#encargo-para-codex). El prompt de abajo es el registro de M0.
 
 Trabaja únicamente en `codex-workspace`, rama `engine`. Lee AGENTS.md y docs/STATUS.md. Estás encargado de infraestructura y motor nativo de Cvstodia3DS. Antigravity investiga el juego y los conversores en paralelo.
 
