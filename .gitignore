@@ -1,15 +1,44 @@
-# Private original/derived game files (defense in depth; keep outside repo)
-/local-assets/
-/original/
-/extracted/
-/decompiled/
+# Private source and derived game data
+local-assets/
+original/
+extracted/
+decompiled/
+captures/
 /references/
-/tools-local/
-/romfs/
+tools-local/
+romfs/
+*.assets
+*.asset
+*.bundle
+*.unity3d
+*.unity
+*.prefab
+*.resource
+*.resS
+*.bank
+*.fsb
+*.png
+*.jpg
+*.jpeg
+*.bmp
+*.gif
+*.webp
+*.wav
+*.ogg
+*.mp4
+
+# Generated room and sprite packages
+*.cvly
+*.cvrm
+*.cvsp
+*.cvsm
+*.t3x
+*.smdh
+
 # Output and local configuration
 /build/
 /dist/
-/artifacts/
+artifacts/
 /work/
 *.3dsx
 *.cia
@@ -18,8 +47,6 @@
 *.o
 *.dll
 *.exe
-*.assets
-*.bundle
 *.vhdx
 *.log
 .env
