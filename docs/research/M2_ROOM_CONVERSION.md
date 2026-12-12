@@ -180,3 +180,71 @@ En `level126` (`D17Z01S01_LOGIC/CAMERAS/CameraBoundaries`, PathID `469`), `Camer
 Verificado mediante `project_piece_screen` en `min_x = 320.0`, `ref_x = 576.0` y `max_x = 1472.0` (con `c_y = 1024.0`):
 - Las **5 capas** mantienen piezas dentro o cruzando el viewport (`[0, 400] × [7, 232]`) en ambos extremos horizontales.
 - Las piezas grandes de `page-0..3` corresponden principalmente a los fondos de arquitectura `brotherhood-background-beginning_0` (`630×776`), `brotherhood-background-beginning_1` (`370×644`), `brotherhodd-start-background_4` (`490×370`), `brotherhodd-start-background_5` (dividido en `1024×220` + `533×220`) y los 3 rellenos negros rotados `brotherhood-spritesheet_27`. Si la medición en hardware de New 3DS muestra presión de Linear RAM con `16.00 MiB` RGBA8, el siguiente paso al ampliar a la sala completa será evaluar recorte/partición de esos bloques grandes o formatos `RGB565` / `RGBA5551` para capas opacas.
+
+---
+
+## 5. Paquete Completo Estático de `D17Z01S01` (`local-assets/m2/full/`)
+
+Ampliación conforme al tramo vigente de [docs/M2.md](../M2.md#tramo-vigente--recorrido-completo), reutilizando los mismos datos extraídos de la build `20206233`, origen `(-1006.0, 48.0)`, alineamiento respecto a `ParallaxController`, capas y orden que la franja (`local-assets/m2/strip/` se conserva intacta para referencia).
+
+### 5.1 Comando reproducible y alcance
+
+```powershell
+# Desde E:\Proyectos\3ds-ports\cvstodia3ds\antigravity-workspace
+python ..\local-assets\m2\build_d17z01s01_full.py
+python -m converters.cvstodia_conv.cli inspect ..\local-assets\m2\full\room.cvly
+python tests\engine\verify_m2_pages.py ..\local-assets\m2\full
+```
+
+- **Incluidos**: **`170` de `176` `SpriteRenderer`s** (`131` de la franja inferior + los **`39` elementos estáticos superiores** de `BACKGROUND/BackgroundStatic` [3], `BACKGROUND/BackgroundParalax4` [5] y `MIDDLEGROUND/AfterPlayer` [31: `Walls`, `Floor`, `SideWalls`, `CorpsesAfter`, `Gameplay`, `BackgroundFillers`, además de `3` piezas en `SortingLayer 12: Before Player` dentro de `SideWalls`/`Gameplay`]).
+- **Omitidos (`6` de `176` `SpriteRenderer`s + dinámica de sala)**: exactamente las mismas `6` animaciones `DECO_Flies` (`Animator`), más la escena `D17Z01S01_LOGIC`, `CameraAssistedPan` y `PixelPerfectPosition` detallados en la sección 4.1.
+
+### 5.2 Cabecera, capas, páginas `.t3x` y comparación con la franja
+
+- **Cámara inicial (`ref`)**: `(-988.0, 16.0)` en mundo → **`(576.0, 1024.0)`** px.
+- **Límites del centro de cámara (`bounds`)**: `[-996.0, -960.0] × [11.0, 38.375]` en mundo → **`(320.0, 308.0, 1472.0, 1184.0)`** px.
+- **`room.cvly`**: **`10,452` bytes** (`40 + 5 × 16 + 861 × 12`), SHA-256 `1DFD00BE80CD19DFD1C8AE876A03EC15DCAB9705FBB34D95108731BCBBCDD399`.
+
+| Capa `CVLY` | Nombre | `parallax_x` | `parallax_y` | `first_piece` | `piece_count` | Δ vs franja |
+| ---: | --- | ---: | ---: | ---: | ---: | ---: |
+| `0` | `background_static` | `0.0` | `0.5` | `0` | `8` | `+3` |
+| `1` | `background_parallax4` | `0.125` | `0.5625` | `8` | `239` | `+108` |
+| `2` | `background_parallax2` | `0.5` | `0.75` | `247` | `14` | `0` |
+| `3` | `middleground_after_player` | `1.0` | `1.0` | `261` | `562` | `+28` |
+| `4` | `foreground_before_player` | `1.0` | `1.0` | `823` | `38` | `+3` |
+
+| Archivo | Dimensiones RGBA8 | Subtexturas | Bytes en disco | Bytes de textura RGBA8 | SHA-256 |
+| --- | --- | ---: | ---: | ---: | --- |
+| `page-0.t3x` | `1024 × 1024` | `2` | `4,194,337` | `4,194,304` | `A10CEA7CCDA02D53E39A0FF02683EADFFEAE05E9244FA053AB093C78618421F9` |
+| `page-1.t3x` | `512 × 1024` | `1` | `2,097,173` | `2,097,152` | `8A8E1BC3AA22006DE9BE62009CF315F7A697DE555B6DA86841FF42AFCC0DD48E` |
+| `page-2.t3x` | `1024 × 1024` | `4` | `4,194,361` | `4,194,304` | `1FB1C8F611060EDFA5E342164BF753460F1C378D5704B8DE97BAF4C8D3899E11` |
+| `page-3.t3x` | `1024 × 1024` | `8` | `4,194,409` | `4,194,304` | `EB0977D2C60F2A32099A9B86A999B18FE2A1BAB8968C95AC5F98653A7892A784` |
+| `page-4.t3x` | `1024 × 1024` | `66` | `4,195,105` | `4,194,304` | `AD2BA8944EA21EC7F5AB5D5761EAD75B56502517C25EFB410E35A7FD0BEAFFE4` |
+| **Total texturas** | — | **`81`** | **`18,875,385`** | **`18,874,368` (`18.00 MiB`)** | — |
+
+| Métrica | Franja (`local-assets/m2/strip/`) | Sala completa (`local-assets/m2/full/`) |
+| --- | ---: | ---: |
+| `SpriteRenderer`s estáticos | `131` | `170` |
+| Piezas en `room.cvly` (`bytes`) | `719` (`8,748` B) | `861` (`10,452` B) |
+| Subtexturas únicas / páginas `.t3x` | `60` / `5` | `81` / `5` |
+| Tamaño total `.t3x` en disco | `16,777,981` B | `18,875,385` B |
+| Bytes de textura RGBA8 (`verify_m2_pages.py`) | `16,777,216` B (`16.00 MiB`) | `18,874,368` B (`18.00 MiB`) |
+| Rango cámara X / Y (px ref) | `320..1472` / `996..1184` | `320..1472` / `308..1184` |
+
+Verificado con [verify_m2_pages.py](../../tests/engine/verify_m2_pages.py): `OK: 861 references and 18874368 texture bytes` en `full/` (y `OK: 719 references and 16777216 texture bytes` en `strip/`).
+
+### 5.3 Cobertura de cámara y visibilidad en extremos 2D
+
+Proyectando todas las piezas con sus tamaños reales de subtextura sobre el viewport `400 × 225` (`[0, 400] × [7, 232]`) dentro de `(320, 308, 1472, 1184)`:
+
+| Posición de cámara `(c_x, c_y)` | Piezas visibles | Desglose por capa (`0..4`) | Cobertura observada |
+| --- | ---: | --- | --- |
+| Centro inicial `(576, 1024)` | `132` | `[4, 32, 10, 68, 18]` | Todas las capas activas alrededor del inicio |
+| Superior izquierda `(320, 308)` | `36` | `[6, 13, 0, 17, 0]` | Cielo, arcos altos (`Parallax 4`) y muro izquierdo |
+| Superior centro `(576, 308)` | `16` | `[6, 10, 0, 0, 0]` | Bóveda abierta (`Static` + `Parallax 4`); `Parallax 2` y `BeforePlayer/Props` solo existen en la parte inferior (`Y_world <= 22.5`) |
+| Superior derecha `(1472, 308)` | `33` | `[6, 12, 0, 12, 3]` | Cielo, arcos altos, muros/plataforma superior derecha y piezas altas de `SideWalls` en capa `4` |
+| Inferior izquierda `(320, 1184)` | `148` | `[1, 31, 9, 98, 9]` | Suelo inferior, cadáveres y primer plano izquierdo |
+| Inferior centro `(576, 1184)` | `150` | `[1, 31, 10, 96, 12]` | Nave inferior completa |
+| Inferior derecha `(1472, 1184)` | `103` | `[1, 27, 8, 55, 12]` | Salida derecha y primer plano inferior |
+| Pico de barrido `(320, 1108)` | `155` | `[4, 32, 10, 95, 14]` | Máximo de piezas simultáneas en malla cada `32 px` |
+
