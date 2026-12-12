@@ -3,15 +3,18 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
+import tempfile
 from pathlib import Path
 
 from .formats import convert_room_manifest, convert_sprite_manifest, read_cvrm, read_cvsp
 from .m1_sprite import convert_m1_sprite, generate_synthetic_m1_fixture, read_cvsm
+from .m2_room import convert_m2_room, generate_synthetic_m2_fixture, read_cvly
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Cvstodia3DS asset converter (M0 draft CVSP/CVRM + M1 CVSM/T3X)")
+    parser = argparse.ArgumentParser(description="Cvstodia3DS asset converter (M0 CVSP/CVRM + M1 CVSM + M2 CVLY/T3X)")
     sub = parser.add_subparsers(dest="cmd", required=True)
 
     sp = sub.add_parser("sprite", help="Convert sprite manifest JSON + PNGs to .cvsp")
@@ -31,7 +34,17 @@ def main(argv: list[str] | None = None) -> int:
     m1s = sub.add_parser("m1-synthetic", help="Generate the M1 synthetic fixture PNG and metadata JSON")
     m1s.add_argument("output_dir", type=Path, help="Directory where synthetic_frame.png and synthetic_meta.json are written")
 
-    ins = sub.add_parser("inspect", help="Inspect a .cvsp, .cvrm, or .cvsm binary file")
+    m2 = sub.add_parser("m2-room", help="Convert an M2 room manifest JSON + PNGs to room.cvly + page-*.t3x")
+    m2.add_argument("manifest", type=Path, help="Input room manifest JSON")
+    m2.add_argument("output_dir", type=Path, help="Output directory where room.cvly and page-*.t3x are written")
+    m2.add_argument("--wsl-distro", default="Ubuntu", help="WSL distro providing tex3ds (default: Ubuntu)")
+
+    m2s = sub.add_parser("m2-synthetic", help="Generate the shared M2 synthetic room.cvly + page-*.t3x package")
+    m2s.add_argument("output_dir", type=Path, help="Output directory where room.cvly and page-*.t3x are written")
+    m2s.add_argument("--fixture-dir", type=Path, default=None, help="Optional directory to keep source PNGs + manifest.json")
+    m2s.add_argument("--wsl-distro", default="Ubuntu", help="WSL distro providing tex3ds (default: Ubuntu)")
+
+    ins = sub.add_parser("inspect", help="Inspect a .cvsp, .cvrm, .cvsm, or .cvly binary file")
     ins.add_argument("file", type=Path)
 
     args = parser.parse_args(argv)
@@ -51,6 +64,20 @@ def main(argv: list[str] | None = None) -> int:
         png_p, meta_p = generate_synthetic_m1_fixture(args.output_dir)
         print(f"Generated {png_p} and {meta_p}")
         return 0
+    if args.cmd == "m2-room":
+        res = convert_m2_room(args.manifest, args.output_dir, wsl_distro=args.wsl_distro)
+        print(json.dumps(res, indent=2))
+        return 0
+    if args.cmd == "m2-synthetic":
+        if args.fixture_dir is not None:
+            manifest_p = generate_synthetic_m2_fixture(args.fixture_dir)
+            res = convert_m2_room(manifest_p, args.output_dir, wsl_distro=args.wsl_distro)
+        else:
+            with tempfile.TemporaryDirectory(prefix="m2_syn_src_") as tmp_dir:
+                manifest_p = generate_synthetic_m2_fixture(Path(tmp_dir))
+                res = convert_m2_room(manifest_p, args.output_dir, wsl_distro=args.wsl_distro)
+        print(json.dumps(res, indent=2))
+        return 0
     if args.cmd == "inspect":
         raw = args.file.read_bytes()
         magic = raw[:4]
@@ -63,6 +90,14 @@ def main(argv: list[str] | None = None) -> int:
             info = read_cvsm(raw)
             info["hex"] = raw.hex()
             info["size_bytes"] = len(raw)
+        elif magic == b"CVLY":
+            info = read_cvly(raw)
+            info["size_bytes"] = len(raw)
+            info["sha256"] = hashlib.sha256(raw).hexdigest().upper()
+            if len(info["pieces"]) > 20:
+                info["pieces_sample_head"] = info["pieces"][:5]
+                info["pieces_sample_tail"] = info["pieces"][-5:]
+                del info["pieces"]
         else:
             raise ValueError(f"Unknown binary magic: {magic!r}")
         print(json.dumps(info, indent=2))
