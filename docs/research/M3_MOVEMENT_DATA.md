@@ -1,8 +1,11 @@
 # Datos de Geometría, Movimiento y Animación M3 (`D17Z01S01`)
 
-> **Estado**: Geometría `CVCO` v1 (sintético + muestra real de `D17Z01S01_LAYOUT`), parámetros de movimiento en PC y primer clip (`Player_Run`) verificados y documentados.  
-> **Fecha**: 2026-12-12  
-> **Fuente**: Lectura directa en solo lectura de `E:\SteamLibrary\steamapps\common\Blasphemous\Blasphemous_Data\data.unity3d` (`globalgamemanagers`, `level125` = `D17Z01S01_LAYOUT`, `level126` = `D17Z01S01_LOGIC`, `level127` = `D17Z01S01_MAIN`, `resources.assets`), exportación dirigida vía `AssetRipper 2.0.0.0 --headless` en `local-assets/m3/raw/` y metadatos/IL `.NET` de `Assembly-CSharp.dll` / `Assembly-CSharp-firstpass.dll` (Steam AppID `774361`, BuildID `20206233`).  
+> **Estado**: Geometría `CVCO` v1 (sintético + muestra real de `D17Z01S01_LAYOUT`), parámetros de movimiento en PC y primer clip (`Player_Run`) verificados y documentados.
+>
+> **Fecha**: 2026-12-12
+>
+> **Fuente**: Lectura directa en solo lectura de `E:\SteamLibrary\steamapps\common\Blasphemous\Blasphemous_Data\data.unity3d` (`globalgamemanagers`, `level125` = `D17Z01S01_LAYOUT`, `level126` = `D17Z01S01_LOGIC`, `level127` = `D17Z01S01_MAIN`, `resources.assets`), exportación dirigida vía `AssetRipper 2.0.0.0 --headless` en `local-assets/m3/raw/` y metadatos/IL `.NET` de `Assembly-CSharp.dll` / `Assembly-CSharp-firstpass.dll` (Steam AppID `774361`, BuildID `20206233`).
+>
 > **Nota de propiedad intelectual**: Los binarios reales (`local-assets/m3/sample/room.cvco`), volcados YAML, hojas PNG, manifiesto de clip y scripts de extracción permanecen **exclusivamente en `local-assets/m3/`**, fuera de Git. El fixture sintético compartido reside en `artifacts/m3-synthetic/`.
 
 ---
@@ -206,6 +209,8 @@ Clip **`Player_Run`** extraído de `resources.assets` (`AnimationClip` PID `2265
 
 ### 5.2 Propuesta de representación de consola para acordar con Codex (`CVAN` v1 + `.t3x`)
 
+El [formato CVAN v1 que quedó implementado](../engine/M3.md#clip-de-carrera) guarda duraciones en microsegundos enteros e incluye un campo reservado por cuadro. La propuesta inicial se conserva a continuación como antecedente.
+
 Para pasar del sprite estático M1 (`sprite.cvsm` + `sprite.t3x`) al primer clip animado (`Player_Run`) y después al resto de estados (`Idle`, `Jump`, `Fall`, `Dash`), se propone un par mínimo independiente de la sala:
 
 - **Textura de atlas**: `player.t3x` generado con `tex3ds --atlas -f rgba8 -z none`, empaquetando cada frame recortado de forma independiente (evitando el borde extrudido `1 px` de Unity entre subrectángulos). Los `14` frames de `Player_Run` (~`70×67` cada uno) caben cómodamente en una sola página `512 × 512` RGBA8 (`1.0 MiB`, vs `18.0 MiB` de la sala).
@@ -216,4 +221,3 @@ Para pasar del sprite estático M1 (`sprite.cvsm` + `sprite.t3x`) al primer clip
 - En la prueba inicial de animación con `Player_Run`, `clip_count = 1` (`clip_id = 1`, `loop = 1`, `frame_count = 14`), manteniendo el pivote exacto en los pies `(x_feet, y_feet)` y aplicando el escalado `5/8` de viewport de M1/M2. Queda pendiente de acuerdo con `engine` antes de generar el binario definitivo.
 
 *(Referencia secundaria extraída en `local-assets/m3/raw/` para los siguientes estados tras validar `Player_Run`: `Player_Idle` PID `2223` `1.17 s` en bucle, `Player_Jump` PID `2226` `0.64 s`, `Player_Fall` PID `2224` `0.18 s` en bucle, `penitent_dodge_anim` PID `2204` `0.78 s`.)*
-

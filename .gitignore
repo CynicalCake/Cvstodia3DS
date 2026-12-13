@@ -30,6 +30,7 @@ romfs/
 # Generated room and sprite packages
 *.cvly
 *.cvco
+*.cvan
 *.cvrm
 *.cvsp
 *.cvsm

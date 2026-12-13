@@ -24,10 +24,11 @@ La prueba física cubrió el arranque, el render sintético y la salida.
 - [x] Ampliar el paquete local al recorrido visual completo y validar sus límites, cobertura y coste en host y Azahar.
 - [x] El paquete estático completo se recorrió en la New 3DS física. La foto registra 59,8 FPS, media de 16,73 ms, máximo de 26,53 ms, pico de 159 piezas dibujadas, 18 MiB de texturas y 3,16 s de carga. Véase el [registro del paquete completo](engine/M2.md#medición-física-del-paquete-completo).
 
-## M3 en preparación
+## M3 · Primera build jugable validada
 
-- [ ] Probar en host la simulación de movimiento y la geometría sintética compartida.
-- [ ] Integrar una muestra real de colisiones y las animaciones mínimas con el visor.
-- [ ] Validar el control y el tiempo por frame en New 3DS física. Véase el [contrato y los puntos de cruce de M3](M3.md).
+- [x] Probar en host la simulación de movimiento y la geometría sintética compartida.
+- [x] Integrar nueve formas de colisión de la muestra real, el perfil de movimiento extraído de PC y el clip de carrera de 14 cuadros.
+- [x] El responsable del proyecto probó el control, la vista de colisiones y el reinicio en una New 3DS física. La foto registra 59,8 FPS medios y 31,29 ms de máximo por frame. Véase la [primera prueba en hardware](engine/M3.md#primera-prueba-en-hardware).
+- [ ] Validar las cinco poses con arte de prueba propio o autorizado, comparar el movimiento con mediciones equivalentes de PC y repetir la prueba física. [Tramo vigente](M3.md#tramo-vigente--animación-y-fidelidad-del-movimiento)
 
 Las herramientas Windows extraídas están en `E:\Proyectos\3ds-ports\Herramientas`. Se identificaron AssetRipper 2.0.0, ILSpy 11.3.0.10298 y el núcleo Azahar libretro para Windows. El núcleo requiere un frontend compatible y queda disponible para diagnóstico.
