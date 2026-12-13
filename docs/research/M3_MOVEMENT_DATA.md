@@ -1,9 +1,9 @@
 # Datos de Geometría, Movimiento y Animación M3 (`D17Z01S01`)
 
-> **Estado**: Entrega temprana de geometría `CVCO` v1 (sintético + muestra real de `D17Z01S01_LAYOUT`). Parámetros de movimiento en PC y primer clip de animación en curso (siguiente commit).  
+> **Estado**: Geometría `CVCO` v1 (sintético + muestra real de `D17Z01S01_LAYOUT`), parámetros de movimiento en PC y primer clip (`Player_Run`) verificados y documentados.  
 > **Fecha**: 2026-12-12  
-> **Fuente**: Lectura directa en solo lectura de `E:\SteamLibrary\steamapps\common\Blasphemous\Blasphemous_Data\data.unity3d` (`globalgamemanagers`, `level125` = `D17Z01S01_LAYOUT`, `level126` = `D17Z01S01_LOGIC`, `level127` = `D17Z01S01_MAIN`) y metadatos `.NET` de `Assembly-CSharp.dll` / `Assembly-CSharp-firstpass.dll` (Steam AppID `774361`, BuildID `20206233`).  
-> **Nota de propiedad intelectual**: Los binarios reales (`local-assets/m3/sample/room.cvco`), volcados y scripts de extracción permanecen **exclusivamente en `local-assets/m3/`**, fuera de Git. El fixture sintético compartido reside en `artifacts/m3-synthetic/`.
+> **Fuente**: Lectura directa en solo lectura de `E:\SteamLibrary\steamapps\common\Blasphemous\Blasphemous_Data\data.unity3d` (`globalgamemanagers`, `level125` = `D17Z01S01_LAYOUT`, `level126` = `D17Z01S01_LOGIC`, `level127` = `D17Z01S01_MAIN`, `resources.assets`), exportación dirigida vía `AssetRipper 2.0.0.0 --headless` en `local-assets/m3/raw/` y metadatos/IL `.NET` de `Assembly-CSharp.dll` / `Assembly-CSharp-firstpass.dll` (Steam AppID `774361`, BuildID `20206233`).  
+> **Nota de propiedad intelectual**: Los binarios reales (`local-assets/m3/sample/room.cvco`), volcados YAML, hojas PNG, manifiesto de clip y scripts de extracción permanecen **exclusivamente en `local-assets/m3/`**, fuera de Git. El fixture sintético compartido reside en `artifacts/m3-synthetic/`.
 
 ---
 
@@ -89,10 +89,11 @@ Todos los elementos de `GEO/` heredan el transform padre `GEO` con traslación `
 | `7` | `0` | `(32.0, 736.0, 160.0, 768.0)` | `[-1005, -1001] × [24, 25]` | `19 (Floor)` | **Repisa sólida superior izquierda**: `GEO_Block (128x32) (3)` (`PID 225`, pos `(-1005, 25)`, `off=(2, -0.5)`, `sz=(4, 1)`). Forma sólida activa en el hueco izquierdo (sobre `ACT_Corpse`). |
 | `8` | `1` | `(1536.0, 512.0, 1728.0, 512.0)` | `[-958, -952] × [32, 32]` | `13 (OneWayDown)` | **Plataforma unidireccional superior derecha**: fusión horizontal de `GEO_BlockOWD (64x32) (1)` (`PID 221`, `off=(1, 0.5)`, `x=[1536, 1600]`) y `GEO_BlockOWD (128x32)` (`PID 263`, `off=(2, -0.5)`, `x=[1600, 1728]`), ambas con superficie superior exacta en `y = 512.0`. |
 
-**Alineación verificada frente a `local-assets/m2/full/` (`room.cvly`)**:
-- Meseta de aparición (`y = 896.0`): el sprite de piso `Floor/brotherhood-spritesheet_2` en `x=547, y=901` (`66×28`, centro `580, 915`? no: top-left `(547, 901)` es visual de borde bajo `896`? Verificado: `x=547, y=901` con `rect=[146, 986, 66, 28]` sitúa la superficie pisable en `y=896`).
-- Piso este (`y = 1280.0`): los tramos `Floor/brotherhood-spritesheet_0 (1..5)` (`64×36`) tienen esquina superior izquierda en `y = 1289.0` (superficie de piedra en `1280` tras el bisel del sprite).
-- Repisa izquierda (`y = 736.0`) y plataforma derecha (`y = 512.0`): los sprites `Floor/brotherhood-spritesheet_0 (7)` / `_1` (`y = 743.0`) y `Floor/brotherhood-spritesheet_41` (`y = 518.0`) coinciden exactamente con el borde superior de las cajas de `_LAYOUT`.
+**Alineación verificada frente a `local-assets/m2/full/` (`room.cvly`) y comprobación cruzada AssetRipper YAML (`level125`)**:
+- **Verificación cruzada YAML**: se inspeccionaron directamente los YAML de AssetRipper para `GEO_BlockOWD (64x32) (1)` (`Transform 191`, `BoxCollider2D 221`: `pos=(-937, -44)`, `off=(1, 0.5)`, `sz=(2, 1)`), `GEO_BlockOWD (128x32)` (`Transform 137`, `BoxCollider2D 263`: `pos=(-935, -43)`, `off=(2, -0.5)`, `sz=(4, 1)`), `GEO_Ramp (128x64L) (8)` (`Transform 162`, `PolygonCollider2D 195`: vértices `(-2, -1)`, `(+2, -1)`, `(-2, +1)`, `Slope 379`) y `GEO_Block (128x128) (3)` (`Transform 133`, `BoxCollider2D 273`: `pos=(-967, -57)`, `off=(0, 0)`, `sz=(4, 4)`), confirmando al 100% las coordenadas de `local-assets/m3/sample/room.cvco`.
+- **Meseta de aparición (`y = 896.0`)**: el sprite de piso `Floor/brotherhood-spritesheet_2` (`66×28`, `pivot=[0.5, 0.5]`, `anchor=(547.0, 901.0)`) sitúa su borde superior visual en `887.0` px (~`9` px de bisel/piedra sobre la superficie física `y = 896.0`).
+- **Piso este (`y = 1280.0`)**: los tramos `Floor/brotherhood-spritesheet_0 (1..5)` (`64×36`, `anchor_y = 1289.0`) sitúan su borde superior visual en `1271.0` px (superficie pisable en `y = 1280.0` bajo el bisel superior).
+- **Repisa izquierda (`y = 736.0`) y plataforma derecha (`y = 512.0`)**: los sprites `Floor/brotherhood-spritesheet_0 (7)` / `_1` (`anchor_y = 743.0`) y `Floor/brotherhood-spritesheet_41` (`anchor_y = 518.0`) coinciden exactamente con el borde superior de los colisionadores de `_LAYOUT`.
 - **Nota sobre el umbral derecho (`x = 1728..1920`, `y = 1152..1280`)**: la salida `ACT_Door_D17Z01S01E (W)` está abierta en el collider de `_LAYOUT`; el borde visible derecho de la cámara (`CameraNumericBoundaries.RightBoundary = -950.0` u = `1792.0` px) coincide con la pared derecha (`x1 = 1792.0`). El piso inferior continúa hasta `x = 1920.0` bajo la puerta. Si la prueba en 3DS necesita encerrar al personaje dentro de `x <= 1792`, la puerta este se comporta como límite de transición de sala en el juego original.
 
 ### 3.3 Formas excluidas (`32` de `64` `BoxCollider2D` + `9` de `18` `PolygonCollider2D` en `_LAYOUT`, más `_LOGIC`)
@@ -119,12 +120,100 @@ Todas las formas de `D17Z01S01_LAYOUT` (`level125`) no incluidas en los `9` regi
 
 ---
 
-## 4. Parámetros de Movimiento en PC
+## 4. Parámetros de Movimiento Verificados en PC
 
-*En curso (siguiente commit: extracción de valores serializados de `PlatformCharacterController`, `SmartPlatformCollider`, `GravityScaleManager`, `Dash` y lógica de `Assembly-CSharp` / `Assembly-CSharp-firstpass`).*
+Datos verificados directamente en los componentes del prefab `core/penitent` (`resources.assets`, PID raíz `16505`) extraídos a YAML en `local-assets/m3/raw/` y en la lógica compilada de `Assembly-CSharp-firstpass.dll` (`PlatformCharacterPhysics`, `PlatformCharacterController`, `SmartPlatformCollider`) y `Assembly-CSharp.dll` (`PlatformCharacterInput`, `GravityScaleManager`, `Dash`, `EntityStats`, `LevelManager`). Conversión espacial a referencia M3: `1.0 u = 32.0 px` (con `+Y` invertido en pantalla/CVCO).
+
+### 4.1 Tabla de parámetros serializados y efectivos en PC
+
+| Parámetro | Valor PC (Unity) | Valor en px ref (`× 32`) | Fuente verificada | Notas de comportamiento |
+| --- | --- | --- | --- | --- |
+| **Caja de colisión (de pie)** | `size = (0.5, 1.15)` u, `center = (0, 0.67)` u | **`16.0 × 36.8 px`** (`bottom_y = 0.095 u`, skin `0.1 u`) | `smart_collider_25015.yaml` | `m_pixelSnapEnabled = 1`, `m_pixelToUnits = 32`. El fixture sintético de `docs/M3.md` usa `16 × 32 px` (ancho idéntico `16 px`; altura de pie real `~37 px`). |
+| **Caja de colisión (Dash)** | `DashCollisionSize = (0.5, 0.6)` u, `center = (0, 0.36)` u | **`16.0 × 19.2 px`** | `dash_28594.yaml` | Activa durante todo el dash (`SetDashSkinCollision`); `UpperBlockLayer = 19 (Floor)`. |
+| **Pendiente máxima caminable** | `m_maxSlope = 60°` | `60°` | `platform_controller_25014.yaml` | Las rampas de `D17Z01S01` tienen `±0.5` (`atan(0.5) ≈ 26.57°`), muy por debajo de `60°`. |
+| **Velocidad máx. de carrera** | `m_maxWalkingSpeed = 5.0 u/s` | **`160.0 px/s`** | `platform_controller_25014.yaml` | En `PlatformCharacterPhysics.UpdatePhysics`, `disp.x` se recorta a `±maxHSpeed * dt`, manteniendo desplazamiento neto constante de `160.0 px/s` tras `4` pasos (`0.067 s`). |
+| **Aceleración en suelo** | `m_walkingAcc = 110.0 u/s²` | **`3520.0 px/s²`** | `platform_controller_25014.yaml` | Aplicada al pulsar izquierda/derecha en suelo (`IsGrounded`). |
+| **Drag horizontal (suelo/aire)** | `m_walkingDrag = 10.0 s⁻¹` | `10.0 s⁻¹` | `platform_controller_25014.yaml` | Aplicado al final de cada paso como `vel.x *= Clamp01(1 - drag * dt)`. Al soltar dirección desde velocidad máxima en `60 Hz`, recorre `~13.19 px` y frena en `~0.42 s`. |
+| **Aceleración en aire** | `m_airborneAcc = 150.0 u/s²` | **`4800.0 px/s²`** | `platform_controller_25014.yaml` | Sustituye a `m_walkingAcc` cuando `!IsGrounded`. |
+| **Umbral de stick / entrada** | `AxisMovingThreshold = 0.4`, `UseAxisAsSpeedFactor = 0` | `|axis| > 0.4` → factor `1.0` | `platform_input_25013.yaml` | La marcha no es analógica gradual en velocidad: superado `0.4`, aplica `HorizontalSpeedScale = 1.0`. |
+| **Velocidad inicial de salto** | `m_jumpingSpeed = 10.0 u/s` | **`320.0 px/s`** (hacia arriba) | `platform_controller_25014.yaml` | Asignada a `VSpeed` al iniciar el salto (con `m_isGrounded = false`). |
+| **Aceleración de salto mantenido** | `m_jumpingAcc = 9.799991 u/s²` | **`313.6 px/s²`** (hacia arriba) | `platform_controller_25014.yaml` | Se suma mientras se mantiene pulsado el botón de salto, hasta `timeInputJumpHold = 0.25 s` (`PlatformCharacterInput.JumpButtonHold`), momento en que `BlockJump = true` corta el empuje extra aunque `m_jumpingTime = 1.0 s`. |
+| **Coyote time (`GhostJump`)** | `m_ghostJumpDelay = 0.1 s` | `0.1 s` (`6` pasos a `60 Hz`) | `platform_controller_25014.yaml` | Permite saltar hasta `0.1 s` tras abandonar un borde sin haber saltado. |
+| **Gravedad base y efectiva** | `m_gravity = (0, -9.8, 0)`, `GravityScale = 3.0` → **`g_eff = -29.4 u/s²`** | **`940.8 px/s²`** (hacia abajo) | `platform_controller_25014.yaml`, `gravity_scale_manager_26922.yaml`, `LevelManager` | En el prefab, `GravityScaleManager.gravityScaleEnabled = 0` y `m_gravityScale = 0`; al activar una sala, `LevelManager+<LoadAndActivateLevel>` fija `GravityScale = 3.0` (`Rigidbody2D.m_GravityScale` también es `3`). `m_terminalVel = 0` (sin tope en `UpdatePhysics`). |
+| **Tiempo de descenso `OneWay`** | `m_platformDropTime = 0.01 s`, `timeToJumpOff = 0.25 s` | `0.01 s` / `0.25 s` | `platform_controller_25014.yaml`, `platform_input_25013.yaml` | `PlatformCharacterController` desactiva `OneWayCollisionDown` durante `0.01 s` tras bajar de una plataforma unidireccional (`Down + Jump` en `PlatformCharacterInput`). |
+| **Deslizamiento (`Dash`)** | `DashMaxWalkingSpeed = 13.0 u/s`, `DashDrag = 2.0 s⁻¹`, `DashRideBase = 0.35 s`, `DashCooldownBase = 1.0 s` | **`416.0 px/s`**, `drag = 2.0 s⁻¹`, **`0.35 s`** (`21` pasos a `60 Hz`), CD `1.0 s` | `dash_28594.yaml`, `penitent_26374.yaml`, `Dash.cs` IL | `Dash.AddDashForce` aplica `m_walkingAcc` (`110 u/s²` = `3520 px/s²`) con tope `13 u/s` y `drag = 2.0` mientras esté en el suelo y sin `FRONT_BLOCKED`. Cancela de inmediato si `!IsGrounded` o choca con pared frontal. `Dash.OnAwake` copia los defaults de `PlatformCharacterController` en `DefaultMoveSetting` y los restaura en `OnCastEnd`. |
+
+### 4.2 Ley discreta de `PlatformCharacterPhysics.UpdatePhysics` y traslado a `60 Hz`
+
+La simulación original en `Assembly-CSharp-firstpass.dll` ejecuta cada paso `dt` así (verificado en IL de `PlatformCharacterPhysics.UpdatePhysics`):
+
+1. `acc += gravity * gravityScale` (con `gravity = (0, -9.8)`, `gravityScale = 3.0` → `g_eff = -29.4 u/s² = -940.8 px/s²`).
+2. Acotar `vel.x` a `[-maxHSpeed, +maxHSpeed]` (y `vel.y >= -terminalVel` solo si `terminalVel > 0`).
+3. `disp = vel * dt + 0.5 * acc * dt * dt`, acotando `disp.x` a `[-maxHSpeed * dt, +maxHSpeed * dt]`.
+4. `pos += disp`; `vel += acc * dt`; volver a acotar `vel.x` (y `vel.y`).
+5. Aplicar rozamiento multiplicativo: `vel.x *= Clamp01(1.0 - drag.x * dt)`.
+6. Reiniciar `acc = (0, 0, 0)`.
+
+**Métricas verificadas al simular estas ecuaciones a `dt = 1/60 s` (`× 32 px/u`)**:
+- **Salto corto** (`0` frames extra de `jumpingAcc`): ápice = **`54.40 px`** (`1.70 u`) en `0.333 s`, tiempo total en aire = `0.683 s`.
+- **Salto mantenido** (`0.25 s` = `15` frames con `jumpingAcc = +313.6 px/s²`, aceleración neta `627.2 px/s²`): ápice = **`74.53 px`** (`2.33 u`) en `0.417 s`, tiempo total en aire = `0.833 s`.
+- **Dash desde reposo** (`0.35 s` = `21` frames): recorre **`118.82 px`** (`3.71 u`) y alcanza `402.13 px/s` al finalizar (si parte corriendo a velocidad de crucero, alcanza el tope de `416.0 px/s`).
+
+**Qué parámetros gobiernan la prueba real de M3 (`60` pasos/s)**:
+- Para pasar del fixture sintético a la muestra real de `D17Z01S01`, los valores anteriores se trasladan directamente en píxeles de referencia por segundo:
+  - `run_speed = 160.0 px/s`, `run_acc = 3520.0 px/s²`, `air_acc = 4800.0 px/s²`, `walk_drag = 10.0 s⁻¹`.
+  - `jump_speed = 320.0 px/s`, `jump_hold_acc = 313.6 px/s²` (máximo `0.25 s` mientras se mantiene `A`), `gravity = 940.8 px/s²`.
+  - `dash_speed = 416.0 px/s`, `dash_drag = 2.0 s⁻¹`, `dash_duration = 0.35 s`, `dash_cooldown = 1.0 s`, deteniendo el dash ante pared frontal o pérdida de suelo.
+  - Caja física de pie `16.0 × 36.8 px` (o `16 × 32 px` en el fixture; la diferencia de `4.8 px` de altura no afecta los despejes de techo de la nave baja, aunque sí conviene usar `16 × 19.2 px` o `16 × 20 px` durante el dash si se prueba paso agachado).
+  - En la nave baja de `D17Z01S01` (`y ∈ [896, 1280]`), un salto de `54..74 px` permite saltar sin dificultad sobre las rampas de pendiente `±0.5`; las plataformas altas en `y = 736` (repisa izquierda a `352 px` sobre el descanso `y = 1088` o `160 px` sobre la meseta `y = 896`) y `y = 512` (`OneWayDown` a `768 px` sobre el piso este `y = 1280`) corresponden en el juego completo a tramos posteriores / habilidades de escalada, por lo que en la prueba real el salto verifica despegue, arco variable y aterrizaje sobre suelo y rampa, mientras la plataforma `OneWay` a altura de salto (`56 px`) se verifica con `artifacts/m3-synthetic/room.cvco`.
 
 ---
 
 ## 5. Primer Clip Verificado (`Player_Run`)
 
-*En curso (siguiente commit: extracción y verificación de secuencia, duraciones, recortes alfa, pivotes y manifiesto en `local-assets/m3/clip_run/`).*
+Clip **`Player_Run`** extraído de `resources.assets` (`AnimationClip` PID `2265`) junto a sus `14` `Sprite`s (`m_RD.texture` común: `penitent_running_anim`, `Texture2D` PID `210`, `512 × 256` RGBA, SHA-256 `F1575B6464B57DA81599721BCFFEAA749C49E744D2B8B0D2A682D1C374B424E1`).
+
+- **Manifiesto legible generado (fuera de Git)**: `local-assets/m3/clip_run/clip_manifest.json` (`10,407` bytes, SHA-256 `AF664AEA57BD7FF653720F221ABCD3041CB9A77BBB988EF537CC5EA87D4C079A`).
+- **Propiedades del clip**:
+  - `m_SampleRate = 100` Hz, `m_StopTime = 0.55999994 s` (**`0.56 s`** exactos), `m_LoopTime = 1` (bucle continuo).
+  - **`14` frames únicos** a paso uniforme **`0.04 s`** (**`25.0 FPS`** efectivos; `raw_keyframes = 15` porque Unity duplica el último sprite PID `10324` en `t = 0.55` para cerrar el intervalo hasta `0.56 s`).
+  - **`m_PixelsToUnits = 32.0`** uniforme en los `14` sprites.
+  - **Recorte alfa**: en los `14` frames, `m_Rect` ya viene empaquetado sin borde transparente (`crop = [0, 0, orig_w, orig_h]`). En `m_Pivot`, los valores negativos pequeños de `m_Pivot.y` (p. ej. `-0.02985` en frame `0`) sitúan el pivote entre `0` y `5 px` **por debajo** del borde inferior del rectángulo cuando ambos pies se despegan del suelo, manteniendo nivelado el plano de los pies sin saltos verticales del torso.
+- **Eventos (`m_Events`)**:
+  - `t = 0.04 s` (`frame 1`): `PlayFootStep`
+  - `t = 0.20 s` (`frame 5`): `GetStepDust` (además `StepDustRoot` anima su posición local de `(0, 0, 0)` en `t = 0` a `(-0.4, 0, 0)` en `t = 0.20`)
+  - `t = 0.32 s` (`frame 8`): `PlayFootStep`
+  - `t = 0.48 s` (`frame 12`): `GetStepDust`
+
+### 5.1 Secuencia completa, duraciones, recortes y pivotes (`Player_Run`)
+
+| # | PID | Sprite (`m_Name`) | `t` (s) | Dur. (s) | `orig_w × orig_h` | `crop` (`x,y,w,h`) | `pivot_unity` (`u, v`) | `pivot_top_left` (`px`) | `draw_offset` (`crop - piv`) |
+| ---: | ---: | --- | ---: | ---: | :---: | --- | --- | --- | --- |
+| `0` | `2574` | `penitent_running_anim_0` | `0.00` | `0.04` | `71 × 67` | `(0, 0, 71, 67)` | `(0.674592, -0.029851)` | `(47.896004, 69.0)` | `(-47.896004, -69.0)` |
+| `1` | `3332` | `penitent_running_anim_1` | `0.04` | `0.04` | `71 × 67` | `(0, 0, 71, 67)` | `(0.674592, 0.0)` | `(47.896004, 67.0)` | `(-47.896004, -67.0)` |
+| `2` | `4049` | `penitent_running_anim_2` | `0.08` | `0.04` | `76 × 67` | `(0, 0, 76, 67)` | `(0.656526, 0.0)` | `(49.896006, 67.0)` | `(-49.896006, -67.0)` |
+| `3` | `4757` | `penitent_running_anim_3` | `0.12` | `0.04` | `76 × 67` | `(0, 0, 76, 67)` | `(0.669684, 0.014925)` | `(50.896001, 66.0)` | `(-50.896001, -66.0)` |
+| `4` | `5439` | `penitent_running_anim_4` | `0.16` | `0.04` | `73 × 68` | `(0, 0, 73, 68)` | `(0.697206, 0.014706)` | `(50.896004, 67.0)` | `(-50.896004, -67.0)` |
+| `5` | `6093` | `penitent_running_anim_5` | `0.20` | `0.04` | `70 × 69` | `(0, 0, 70, 69)` | `(0.698514, 0.014493)` | `(48.896004, 68.0)` | `(-48.896004, -68.0)` |
+| `6` | `6728` | `penitent_running_anim_6` | `0.24` | `0.04` | `69 × 65` | `(0, 0, 69, 65)` | `(0.679652, -0.061538)` | `(46.896002, 69.0)` | `(-46.896002, -69.0)` |
+| `7` | `7347` | `penitent_running_anim_7` | `0.28` | `0.04` | `68 × 65` | `(0, 0, 68, 65)` | `(0.674941, -0.046154)` | `(45.896004, 68.0)` | `(-45.896004, -68.0)` |
+| `8` | `7937` | `penitent_running_anim_8` | `0.32` | `0.04` | `66 × 67` | `(0, 0, 66, 67)` | `(0.680242, 0.0)` | `(44.896005, 67.0)` | `(-44.896005, -67.0)` |
+| `9` | `8497` | `penitent_running_anim_9` | `0.36` | `0.04` | `67 × 66` | `(0, 0, 67, 66)` | `(0.685015, 0.0)` | `(45.896002, 66.0)` | `(-45.896002, -66.0)` |
+| `10` | `9015` | `penitent_running_anim_10` | `0.40` | `0.04` | `68 × 66` | `(0, 0, 68, 66)` | `(0.689647, 0.0)` | `(46.896006, 66.0)` | `(-46.896006, -66.0)` |
+| `11` | `9488` | `penitent_running_anim_11` | `0.44` | `0.04` | `72 × 69` | `(0, 0, 72, 69)` | `(0.679111, 0.0)` | `(48.896006, 69.0)` | `(-48.896006, -69.0)` |
+| `12` | `9929` | `penitent_running_anim_12` | `0.48` | `0.04` | `78 × 70` | `(0, 0, 78, 70)` | `(0.652513, 0.0)` | `(50.896002, 70.0)` | `(-50.896002, -70.0)` |
+| `13` | `10324` | `penitent_running_anim_13` | `0.52` | `0.04` | `76 × 65` | `(0, 0, 76, 65)` | `(0.656526, -0.076923)` | `(49.896006, 70.0)` | `(-49.896006, -70.0)` |
+
+### 5.2 Propuesta de representación de consola para acordar con Codex (`CVAN` v1 + `.t3x`)
+
+Para pasar del sprite estático M1 (`sprite.cvsm` + `sprite.t3x`) al primer clip animado (`Player_Run`) y después al resto de estados (`Idle`, `Jump`, `Fall`, `Dash`), se propone un par mínimo independiente de la sala:
+
+- **Textura de atlas**: `player.t3x` generado con `tex3ds --atlas -f rgba8 -z none`, empaquetando cada frame recortado de forma independiente (evitando el borde extrudido `1 px` de Unity entre subrectángulos). Los `14` frames de `Player_Run` (~`70×67` cada uno) caben cómodamente en una sola página `512 × 512` RGBA8 (`1.0 MiB`, vs `18.0 MiB` de la sala).
+- **Descriptor binario propuesto (`player.cvan` v1, little-endian, `f32`)**:
+  - **Cabecera (`16` bytes)**: `char magic[4] = "CVAN"`, `u16 version = 1`, `u16 flags = 0`, `u16 clip_count`, `u16 frame_count`, `u16 page_count`, `u16 reserved = 0`.
+  - **Tabla de clips (`8` bytes/clip)**: `u16 clip_id` (`0=Idle, 1=Run, 2=Jump, 3=Fall, 4=Dash`), `u16 flags` (`bit0 = loop`), `u16 first_frame`, `u16 frame_count`.
+  - **Tabla de frames (`28` bytes/frame)**: `u16 page`, `u16 subtexture`, `u16 crop_w`, `u16 crop_h`, `f32 offset_x`, `f32 offset_y` (`draw_offset` = `crop_origin - pivot` cuando mira a la derecha; al voltear a la izquierda `flipX`, `offset_x_left = -(offset_x + crop_w)`), `f32 duration_s`, `f32 ppu` (o `u32 reserved` si `ppu = 32` va en cabecera).
+- En la prueba inicial de animación con `Player_Run`, `clip_count = 1` (`clip_id = 1`, `loop = 1`, `frame_count = 14`), manteniendo el pivote exacto en los pies `(x_feet, y_feet)` y aplicando el escalado `5/8` de viewport de M1/M2. Queda pendiente de acuerdo con `engine` antes de generar el binario definitivo.
+
+*(Referencia secundaria extraída en `local-assets/m3/raw/` para los siguientes estados tras validar `Player_Run`: `Player_Idle` PID `2223` `1.17 s` en bucle, `Player_Jump` PID `2226` `0.64 s`, `Player_Fall` PID `2224` `0.18 s` en bucle, `penitent_dodge_anim` PID `2204` `0.78 s`.)*
+
