@@ -1,6 +1,6 @@
 # Borrador de Contrato de Conversión e Intercambio (DRAFT)
 
-El [contrato de M1](M1.md) usa CVSM para el sprite. El [contrato visual de M2](M2.md) usa CVLY para el visor de sala. El [contrato de M3](M3.md) usa CVCO para la geometría de la prueba de movimiento. Los formatos de este borrador quedan como antecedentes de investigación.
+El [contrato de M1](M1.md) usa CVSM para el sprite. El [contrato visual de M2](M2.md) usa CVLY para el visor de sala. El [contrato de M3](M3.md) usa CVCO para la geometría de la prueba de movimiento. El empaquetado de combate M4/M5 (`CVAN v1` + `m5-pack-sd`) se detalla en [el informe del paquete de arte M5](research/M5_ART_PACKAGE.md). Los formatos de este borrador quedan como antecedentes de investigación.
 
 > **ADVERTENCIA — BORRADOR NO DEFINITIVO (`M0`)**: Este documento define una propuesta inicial de formatos intermedios entre los conversores (`converters/`) y el motor nativo (`engine/`). **No es un contrato cerrado**: requiere revisión, ajuste y aprobación conjunta con Codex (responsable de `engine/` y `platform/`).
 
