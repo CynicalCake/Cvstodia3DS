@@ -1,6 +1,15 @@
-# Prompt inicial — Antigravity (M0)
+# Encargo de Antigravity · M6
 
-M4 está cerrado y M5 está listo para la prueba física. Consulta el [traspaso de coordinación](../docs/ORCHESTRATION.md). El prompt de abajo es el registro de M0.
+Trabaja en `antigravity-workspace`, rama `research`. Incorpora el `main` local con `git merge --ff-only main` y lee el [contrato M6](../docs/M6.md). La fuente reproducible de M5 está en `artifacts/m5-art/complete-src/pack_manifest.json`.
+
+1. **Primera entrega.** Deja `artifacts/m6/research/m6-fixture.json` con coordenadas, límites, velocidades, umbrales y fases del Relicario, las dos zonas de puerta y los puntos de entrada. Incluye casos con resultados esperados para patrulla desde el arranque, aviso a ambos lados, fallo al retirarse o cruzar de lado, derrota, condición de puerta, vuelta con vida reducida y reinicio. Coteja suelo y zonas de puerta contra CVCO. Reporta la ruta y el SHA-256 al coordinador para que el motor pueda comparar los casos mientras preparas el arte.
+2. **Datos de las dos salas.** Conserva el suelo, las plataformas y la rampa del claustro. Señala la puerta en su descansillo. Prepara un vestíbulo original, distinguible del claustro, con una entrada reconocible y suelo llano. Revisa con el atlas de 47 cuadros la lectura del aviso, del golpe y de la derrota mirando a ambos lados. Si el aviso pierde claridad al alternar entre marcha y ataque, documenta el cuadro y ajusta solo lo necesario dentro de las poses y pivotes existentes.
+3. **Conversión reproducible.** Usa `m5-pack-sd` para el claustro y el atlas, y los conversores `m2-room` y `m3-collision` para el vestíbulo. Entrega `artifacts/m6/research/data/` con los archivos que irán junto a `boot.3dsx` y las carpetas `room-a/` y `room-b/`. Valida referencias, zonas y puntos de entrada, y comprueba que dos ejecuciones con las mismas entradas generan los mismos datos. Registra origen de los recursos, páginas y bytes de texturas por sala.
+4. **Entrega al coordinador.** Documenta el manifiesto, comandos, rutas, hashes, resultados y dudas en `docs/research/M6_TWO_ROOM_FIXTURE.md`. Devuelve el hash del commit local en `research`. Guarda los PNG de trabajo y los paquetes fuera de Git en los directorios locales del proyecto.
+
+[Estado de los hitos](../docs/STATUS.md) · [Empaquetador de M5](../docs/research/M5_ART_PACKAGE.md)
+
+## Prompt inicial de M0 · Archivo
 
 Trabaja únicamente en `antigravity-workspace`, rama `research`. Lee AGENTS.md y docs/STATUS.md. Te encargas del análisis técnico de Blasphemous (2019) y la futura conversión de recursos. Codex trabaja en infraestructura y motor; no lo dupliques.
 

@@ -1,6 +1,15 @@
-# Prompt inicial — Codex (M0)
+# Encargo de Codex · M6
 
-M4 está cerrado y M5 está listo para la prueba física. Consulta el [traspaso de coordinación](../docs/ORCHESTRATION.md). El prompt de abajo es el registro de M0.
+Trabaja en `codex-workspace`, rama `engine`. Incorpora el `main` local con `git merge --ff-only main` y lee el [contrato M6](../docs/M6.md). La base es el ZIP de M5 validado en consola, en `artifacts/m5-art/combined-hud/cvstodia-m5-sd.zip`.
+
+1. **Centinela móvil.** Implementa la patrulla, la persecución y el ataque anunciado en el tramo llano, con la lógica simulable en host. Usa los valores de M6 desde el primer día y coteja los casos cuando llegue el manifiesto de Antigravity. Ancla sprite y cajas a los pies y usa las poses CVAN disponibles. Conserva el ataque del jugador y su invulnerabilidad. Añade la etiqueta de estado del centinela al HUD.
+2. **Dos salas.** Implementa la puerta con **↑**, la carga de sala de destino y el regreso con vida y derrota conservadas. Usa un vestíbulo de prueba mientras llega la entrega de arte. Reutiliza los lectores y el atlas compartido. Ante un archivo ausente o corrupto, conserva la sala actual, muestra el archivo que falló y permite volver a intentar. Tras un cambio válido, libera los recursos de la sala saliente y reinicia la acumulación temporal para que la carga no se convierta en pasos de simulación. Conserva **SELECT** como reinicio global y **START** como salida.
+3. **Pruebas y build.** Ejecuta M3/M4 y añade casos para los estados, la orientación fijada durante el aviso, la puerta cerrada, las transiciones repetidas y el reinicio desde B. Compila ARM con `Cvstodia-M0` y verifica el recorrido con el fixture en Azahar si está disponible. Muestra en el HUD sala, estado de la puerta, vida y estadísticas de juego, además del tiempo de la última carga. Registra los bytes de texturas por sala y el pico durante el cambio.
+4. **Entrega al coordinador.** Deja el `boot.3dsx` titulado **Cvstodia3DS M6** y el paquete de prueba con su fixture en `artifacts/m6/engine/`. Registra rutas, SHA-256, comandos, resultados y cualquier caso pendiente en `docs/engine/M6.md`. Devuelve el hash del commit local en `engine`. La revisión y el ZIP final se hacen desde la coordinación.
+
+[Estado de los hitos](../docs/STATUS.md) · [Entorno de compilación](../docs/engine/ENVIRONMENT.md)
+
+## Prompt inicial de M0 · Archivo
 
 Trabaja únicamente en `codex-workspace`, rama `engine`. Lee AGENTS.md y docs/STATUS.md. Estás encargado de infraestructura y motor nativo de Cvstodia3DS. Antigravity investiga el juego y los conversores en paralelo.
 

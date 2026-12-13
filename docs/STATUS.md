@@ -42,8 +42,10 @@ La prueba física cubrió el arranque, el render sintético y la salida.
 - [x] Integrar el empaquetador, la variante de 47 cuadros y el binario con HUD corregido. [Paquete integrado](M5.md#paquete-integrado)
 - [x] La variante de 47 cuadros cargó en New Nintendo 3DS física. Se confirmó daño en ambos sentidos, derrota del blanco, reinicio con **SELECT** y regreso al lanzador con **START**. El HUD registró 59,8 FPS de media y un máximo de 17,12 ms por cuadro. [Resultado en consola](M5.md#resultado-en-new-nintendo-3ds)
 
-## M6 · Próximo incremento propuesto
+## M6 · Alcance definido, implementación pendiente
 
-Dar patrulla, aproximación y un ataque anunciado al Relicario Centinela en la sala de M5. [Encargos y prueba de aceptación](ORCHESTRATION.md#m6--relicario-centinela-en-movimiento)
+- [ ] Implementar patrulla, persecución y ataque anunciado en el claustro. La derrota del centinela abre la puerta al vestíbulo.
+- [ ] Empaquetar las dos salas y verificar en host y Azahar la ida, la vuelta, el estado de la sesión y el reinicio.
+- [ ] Validar el recorrido completo en una New Nintendo 3DS física. [Contrato y prueba de aceptación](M6.md) · [Encargos](ORCHESTRATION.md#m6--del-claustro-al-vestíbulo)
 
 Las herramientas Windows extraídas están en `E:\Proyectos\3ds-ports\Herramientas`. Se identificaron AssetRipper 2.0.0, ILSpy 11.3.0.10298 y el núcleo Azahar libretro para Windows. El núcleo requiere un frontend compatible y queda disponible para diagnóstico.

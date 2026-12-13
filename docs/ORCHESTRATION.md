@@ -1,6 +1,6 @@
 # Traspaso de Cvstodia3DS · 13 de diciembre de 2026
 
-> Retoma la coordinación de Cvstodia3DS desde la carpeta `E:\Proyectos\3ds-ports\cvstodia3ds`. Consulta `project/AGENTS.md`, `project/docs/STATUS.md` y el resultado de M5. El siguiente incremento propuesto es un enemigo móvil en la sala ya validada. Comprueba el estado actual de las ramas antes de integrar entregas.
+> Retoma la coordinación de Cvstodia3DS desde `E:\Proyectos\3ds-ports\cvstodia3ds`. El hito vigente es M6, un recorrido jugable entre dos salas. Consulta el [estado del proyecto](STATUS.md) y comprueba las ramas antes de integrar entregas.
 
 ## Estado de los hitos
 
@@ -15,16 +15,14 @@
 
 [Estado detallado](STATUS.md) · [Pruebas de M4](engine/M4.md#resultado-en-new-nintendo-3ds) · [Resultado de M5](M5.md#resultado-en-new-nintendo-3ds)
 
-## M6 · Relicario Centinela en movimiento
+## M6 · Del claustro al vestíbulo
 
-La primera entrega propuesta añade un Relicario Centinela móvil al tramo llano del *Claustro de Ceniza y Latón*. Patrulla entre dos límites, se acerca al jugador cuando lo detecta y ataca al entrar en alcance. Se detiene y fija su orientación al iniciar el aviso. Si el jugador se aparta, el golpe falla. Al terminar la recuperación reanuda la patrulla o la aproximación según dónde esté el jugador.
+El Relicario Centinela patrulla y persigue al jugador en el *Claustro de Ceniza y Latón*. Derrotarlo abre la puerta del vestíbulo. Se puede cruzar en ambos sentidos y comprobar al volver que el Relicario sigue derrotado y que la vida del jugador se conserva durante la sesión. **SELECT** reinicia el recorrido desde el claustro y **START** vuelve a Homebrew Launcher. [Contrato y prueba en consola](M6.md)
 
-- **Codex (`engine`).** Prototipar con los datos de M5 y valores de prueba. Mover el sprite y las cajas de daño y ataque desde la misma posición de los pies. Conservar las fases de combate a 60 Hz, el daño único por ataque y la alternancia de cajas con **X**. Probar en host la patrulla, detección, ataque desde ambos lados, retirada durante el aviso, derrota y reinicio de vidas, posiciones y estado. Repetir las pruebas de M4, compilar ARM y entregar un ZIP con carpeta `3ds/cvstodia-m6/` y título visible **Cvstodia3DS M6**.
-- **Antigravity (`research`).** Entregar primero un manifiesto de prueba con posición inicial, límites de patrulla, velocidad, distancias de detección y ataque y resultados esperados. Usar píxeles de referencia con Y hacia abajo y pasos a 60 Hz. Revisar con arte propio la lectura del aviso, el golpe y la derrota al mirar a ambos lados. Reutilizar las poses, los pivotes y el empaquetador CVAN v1 de M5. Si se ajusta el arte, aportar una variante reproducible con los mismos formatos y sus pruebas.
+- **Codex (`engine`)** implementa el centinela y la transición con los datos de M5 y un vestíbulo de prueba. [Encargo de motor](../prompts/CODEX.md)
+- **Antigravity (`research`)** entrega el manifiesto compartido, el vestíbulo con arte propio, la señalización de las puertas y un paquete de datos reproducible. [Encargo de investigación](../prompts/ANTIGRAVITY.md)
 
-El manifiesto sirve para cotejar valores y casos entre ambas ramas. El prototipo de motor puede avanzar con los recursos de M5 mientras llega esa entrega. El coordinador revisa las dos entregas y prepara un solo paquete para la prueba física.
-
-En New Nintendo 3DS, observar que el Relicario patrulla y se aproxima, provocar un fallo retrocediendo durante el aviso, recibir un golpe, derrotarlo con **Y** y verificar que **SELECT** devuelve a ambos a sus posiciones y vidas iniciales. Confirmar que **START** regresa a Homebrew Launcher. Registrar FPS medios y máximo por cuadro con la meta de 30 FPS estables.
+Los dos encargos pueden empezar en paralelo. El primer cruce es el manifiesto con las coordenadas y los casos esperados. Cuando lleguen los dos commits locales, el coordinador verifica los resultados y arma un solo ZIP. El responsable del proyecto prueba ese ZIP en la New Nintendo 3DS y devuelve el resultado de la lista de comprobación y las métricas del HUD.
 
 ## Ramas y entregas
 
