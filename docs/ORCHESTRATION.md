@@ -19,10 +19,16 @@
 
 El Relicario Centinela patrulla y persigue al jugador en el *Claustro de Ceniza y Latón*. Derrotarlo abre la puerta del vestíbulo. Se puede cruzar en ambos sentidos y comprobar al volver que el Relicario sigue derrotado y que la vida del jugador se conserva durante la sesión. **SELECT** reinicia el recorrido desde el claustro y **START** vuelve a Homebrew Launcher. [Contrato y prueba en consola](M6.md)
 
-- **Codex (`engine`)** implementa el centinela y la transición con los datos de M5 y un vestíbulo de prueba. [Encargo de motor](../prompts/CODEX.md)
-- **Antigravity (`research`)** entrega el manifiesto compartido, el vestíbulo con arte propio, la señalización de las puertas y un paquete de datos reproducible. [Encargo de investigación](../prompts/ANTIGRAVITY.md)
+- **Codex (`engine`, `ec72960`)** entregó el combate y las transiciones con el atlas de M5 y un vestíbulo de prueba. [Encargo de motor](../prompts/CODEX.md)
+- **Antigravity (`research`, `843c373`)** entregó el manifiesto, el vestíbulo con arte propio, la señalización de las puertas y el aviso de ataque revisado. [Encargo de investigación](../prompts/ANTIGRAVITY.md)
 
-Los dos encargos pueden empezar en paralelo. El primer cruce es el manifiesto con las coordenadas y los casos esperados. Cuando lleguen los dos commits locales, el coordinador verifica los resultados y arma un solo ZIP. El responsable del proyecto prueba ese ZIP en la New Nintendo 3DS y devuelve el resultado de la lista de comprobación y las métricas del HUD.
+El paquete de Codex pasó el combate y los controles de reinicio y salida en New Nintendo 3DS. El ZIP integrado, `artifacts/m6/cvstodia-m6-sd.zip`, conserva ese ejecutable y usa el paquete de datos de Antigravity. Pasó la prueba de ida y vuelta en Azahar. En consola queda cruzar al vestíbulo, volver con la vida conservada y reiniciar desde B. [Entrega y prueba](M6.md#entrega-integrada)
+
+## M7 · Propuesta de contenido externo
+
+Primero, convertir un conjunto pequeño de sprites propios o autorizados a CVAN y T3X y probar reposo, carrera, salto y ataque sobre el recorrido de M6. Después, cargar una sala de muestra cuyos puntos de entrada, umbrales y encuentro se definan en datos. Así se verifica el cambio de contenido y de geometría sin tener que recompilar por cada sala. Usar M6 como referencia de combate y recorrido.
+
+Hay evidencia previa de que el hardware puede dibujar un cuadro convertido del Penitente y cargar las capas estáticas de `D17Z01S01`. El trabajo nuevo es conectar clips, pivotes, colisiones y transiciones en un paquete jugable. Se usarán datos propios o con permiso de uso y la publicación seguirá las reglas de recursos del proyecto. [Estado de M1 y M2](STATUS.md)
 
 ## Ramas y entregas
 

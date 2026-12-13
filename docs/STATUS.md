@@ -42,10 +42,11 @@ La prueba física cubrió el arranque, el render sintético y la salida.
 - [x] Integrar el empaquetador, la variante de 47 cuadros y el binario con HUD corregido. [Paquete integrado](M5.md#paquete-integrado)
 - [x] La variante de 47 cuadros cargó en New Nintendo 3DS física. Se confirmó daño en ambos sentidos, derrota del blanco, reinicio con **SELECT** y regreso al lanzador con **START**. El HUD registró 59,8 FPS de media y un máximo de 17,12 ms por cuadro. [Resultado en consola](M5.md#resultado-en-new-nintendo-3ds)
 
-## M6 · Alcance definido, implementación pendiente
+## M6 · Paquete integrado, recorrido pendiente en consola
 
-- [ ] Implementar patrulla, persecución y ataque anunciado en el claustro. La derrota del centinela abre la puerta al vestíbulo.
-- [ ] Empaquetar las dos salas y verificar en host y Azahar la ida, la vuelta, el estado de la sesión y el reinicio.
-- [ ] Validar el recorrido completo en una New Nintendo 3DS física. [Contrato y prueba de aceptación](M6.md) · [Encargos](ORCHESTRATION.md#m6--del-claustro-al-vestíbulo)
+- [x] Implementar patrulla, persecución y ataque anunciado. Construir el vestíbulo y empaquetar las dos salas con el ejecutable de motor. [Paquete integrado y verificaciones](M6.md#entrega-integrada)
+- [x] Validar en host y Azahar la ida, la vuelta, la vida conservada y el reinicio con los datos integrados.
+- [x] Confirmar en New Nintendo 3DS las dos derrotas, el estado de la puerta, **SELECT** y **START** con el paquete del motor. [Resultado físico](M6.md#prueba-física-del-paquete-de-codex)
+- [ ] Validar en New Nintendo 3DS el cambio de sala, el regreso y el reinicio desde el vestíbulo con el paquete integrado. [Prueba de aceptación](M6.md#prueba-en-new-nintendo-3ds)
 
 Las herramientas Windows extraídas están en `E:\Proyectos\3ds-ports\Herramientas`. Se identificaron AssetRipper 2.0.0, ILSpy 11.3.0.10298 y el núcleo Azahar libretro para Windows. El núcleo requiere un frontend compatible y queda disponible para diagnóstico.
