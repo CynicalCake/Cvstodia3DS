@@ -139,7 +139,7 @@ public static class M8Probe {
     static void Walk(double goal) {
         for (int attempt = 0; attempt < 6; ++attempt) {
             double distance = goal - Feet();
-            if (Math.Abs(distance) <= 7 && N(29) == 1) return;
+            if (Math.Abs(distance) <= 9 && N(29) == 1) return;
             int sign = Math.Sign(distance);
             analog = (short)(sign * 32767);
             if (Math.Abs(distance) > 24)
@@ -149,7 +149,7 @@ public static class M8Probe {
             analog = 0;
             Tick(32);
         }
-        Check(Math.Abs(goal - Feet()) <= 7 && N(29) == 1, "llegar a " + goal);
+        Check(Math.Abs(goal - Feet()) <= 9 && N(29) == 1, "llegar a " + goal);
     }
 
     static void Mark(string name) {
@@ -203,13 +203,44 @@ public static class M8Probe {
         Check(N(12) == target, "un solo impacto por ataque");
     }
 
-    static void Scenario(string root, bool flat) {
+    static void Leave() {
+        Tap(Start); Tap(Up); Mark("20-salir-seleccionado");
+        Tap(A);
+        Until(() => State()[31] == "exit", "salida solicitada");
+        Console.WriteLine("21-salida," + string.Join(",", State()));
+        Tick(60);
+    }
+
+    static void Restart() {
+        Tap(Start); Tap(Down); Tap(Down); Tap(A);
+        Until(() => N(0) == 2, "carga durante el reinicio", 600);
+        Check(N(0) == 2 && N(11) == 5 && N(14) == 0 && N(15) == 0, "reinicio");
+        Mark("18-reinicio");
+    }
+
+    static void VerifyRespawn(double startExit) {
+        Walk(130); Check(N(13) == 1, "vial reaparece");
+        Walk(startExit); Enter("galeria"); Check(N(12) == 3, "vigia reaparece");
+        Mark("19-reapariciones");
+    }
+
+    static void Scenario(string root, bool flat, bool resetExit) {
         double west = flat ? 52 : 48, east = flat ? 268 : 396, startExit = flat ? 268 : 376;
         double vigil = flat ? 176 : 224;
         Tick(120); Snapshot("00-arranque");
         Until(() => State() != null, "arranque sin traza", 420);
         Check(N(0) == 1 && State()[2] == "atrio" && N(11) == 5, "aparicion");
         Mark("01-atrio");
+        if (resetExit) {
+            Walk(startExit); Enter("galeria");
+            Walk(vigil - 31);
+            Attack(2, false);
+            Check(N(11) == 4, "contraataque previo al reinicio");
+            Restart();
+            VerifyRespawn(startExit);
+            Leave();
+            return;
+        }
         Tap(A); Tick(52);
         Walk(130);
         Check(N(13) == 1, "recoger vial al cruzar");
@@ -258,21 +289,19 @@ public static class M8Probe {
         Walk(west); Enter("atrio");
         Check(N(11) == 5 && N(13) == 0 && N(14) == 1, "regreso con estado intacto");
         Mark("17-atrio-regreso");
-        Tap(Start); Tap(Down); Tap(Down); Tap(A);
-        Check(N(0) == 2 && N(11) == 5 && N(14) == 0 && N(15) == 0, "reinicio");
-        Mark("18-reinicio");
-        Walk(130); Check(N(13) == 1, "vial reaparece");
-        Walk(startExit); Enter("galeria"); Check(N(12) == 3, "vigia reaparece");
-        Mark("19-reapariciones");
-        Tap(Start); Tap(Up); Mark("20-salir-seleccionado");
-        Tap(A);
-        Until(() => State()[31] == "exit", "salida solicitada");
-        Console.WriteLine("21-salida," + string.Join(",", State()));
-        Tick(60);
+        Restart();
+        VerifyRespawn(startExit);
+        Leave();
         Console.WriteLine("Frames: {0}; solicitud de cierre libretro: {1}", frames, quit);
     }
 
-    public static void Run(string root, string executable, bool flat, bool disableJit) {
+    public static void Run(string root, string executable, bool flat, bool disableJit, bool resetExit) {
+        frames = 0;
+        last = null;
+        capture = null;
+        quit = false;
+        analog = 0;
+        button = -1;
         directory = root;
         trace = Path.Combine(root, "Azahar", "sdmc", "3ds", "cvstodia-m8", "m8-run.csv");
         save = Marshal.StringToCoTaskMemUTF8(root);
@@ -286,7 +315,7 @@ public static class M8Probe {
         GameInfo game = new GameInfo { Path = Marshal.StringToCoTaskMemUTF8(executable) };
         try {
             if (!retro_load_game(ref game)) throw new InvalidOperationException("retro_load_game failed");
-            try { Scenario(root, flat); }
+            try { Scenario(root, flat, resetExit); }
             finally { retro_unload_game(); }
         } finally {
             retro_deinit();

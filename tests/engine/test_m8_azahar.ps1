@@ -3,7 +3,8 @@ param(
     [Parameter(Mandatory)][string]$Executable,
     [Parameter(Mandatory)][string]$Core,
     [Parameter(Mandatory)][string]$Data,
-    [switch]$Interpreter
+    [switch]$Interpreter,
+    [switch]$ResetExit
 )
 $ErrorActionPreference = 'Stop'
 $exePath = (Resolve-Path -LiteralPath $Executable).Path
@@ -20,4 +21,4 @@ Set-Location -LiteralPath $root
 $source = (Get-Content -LiteralPath (Join-Path $PSScriptRoot 'm8_azahar_frontend.cs') -Raw).Replace('__CORE__', $corePath)
 Add-Type -TypeDefinition $source
 $flat = (Get-Content -LiteralPath (Join-Path $dataPath 'zone.txt') -Raw).Contains('entry atrio este 232 ')
-[M8Probe]::Run($root, $exePath, $flat, $Interpreter.IsPresent)
+[M8Probe]::Run($root, $exePath, $flat, $Interpreter.IsPresent, $ResetExit.IsPresent)
