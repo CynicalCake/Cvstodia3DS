@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Pack up to five M3 pose manifests into one CVAN v1 and T3X pair."""
+"""Pack pose manifests into one CVAN v1 and T3X pair."""
 
 import argparse
 import hashlib
@@ -22,6 +22,9 @@ POSE_NAMES = {
     "idle": 0, "run": 1, "jump": 2, "fall": 3, "dash": 4,
     "player_idle": 0, "player_run": 1, "player_jump": 2, "player_fall": 3,
     "player_dash": 4, "penitent_dodge_anim": 4,
+    "windup": 5, "active": 6, "recovery": 7, "down": 8,
+    "target_idle": 9, "target_windup": 10, "target_active": 11, "target_recovery": 12,
+    "target_hit": 13, "target_down": 14,
 }
 
 
@@ -31,7 +34,7 @@ def clip_pose(manifest):
         raise ValueError("clip_name must be a string")
     pose = manifest.get("pose", name)
     pose_id = pose if type(pose) is int else POSE_NAMES.get(str(pose).casefold())
-    if pose_id not in range(5):
+    if pose_id not in POSE_NAMES.values():
         raise ValueError(f"unknown CVAN pose {pose!r}")
     clip_id = manifest.get("clip_id", pose_id)
     if type(clip_id) is not int or clip_id != pose_id or POSE_NAMES.get(name.casefold(), pose_id) != pose_id:

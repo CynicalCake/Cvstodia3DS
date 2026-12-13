@@ -42,20 +42,23 @@ def robot(pose, phase, color):
 
 
 def make_clip(directory, pose, loop, durations, color):
-    width, height = SIZE
+    write_clip(directory, pose, loop, durations, [robot(pose, i, color) for i in range(len(durations))], PIVOT)
+
+
+def write_clip(directory, pose, loop, durations, images, pivot):
+    width, height = images[0].size
     sheet = Image.new("RGBA", (width * len(durations), height))
     frames = []
     time_ms = 0
-    for index, duration in enumerate(durations):
-        frame = robot(pose, index, color)
+    for index, (duration, frame) in enumerate(zip(durations, images, strict=True)):
         sheet.paste(frame, (index * width, 0))
         x, y, right, bottom = frame.getchannel("A").getbbox()
         frames.append({
             "index": index, "time_s": time_ms / 1000, "duration_s": duration / 1000, "ppu": 32,
-            "unity_rect": [index * width, 0, width, height], "orig_size": list(SIZE),
+            "unity_rect": [index * width, 0, width, height], "orig_size": [width, height],
             "crop": [x, y, right - x, bottom - y],
-            "pivot_unity_norm": [PIVOT[0] / width, 1 - PIVOT[1] / height],
-            "draw_offset_px": [x - PIVOT[0], y - PIVOT[1]],
+            "pivot_unity_norm": [pivot[0] / width, 1 - pivot[1] / height],
+            "draw_offset_px": [x - pivot[0], y - pivot[1]],
         })
         time_ms += duration
 
@@ -68,6 +71,7 @@ def make_clip(directory, pose, loop, durations, color):
         "frames": frames,
     }
     (directory / f"{pose}.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+    return directory / f"{pose}.json", path
 
 
 def main():

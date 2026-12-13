@@ -4,8 +4,8 @@ TARGET := cvstodia-m3
 BUILD := .m3-objects
 APP_TITLE := Cvstodia3DS M3
 APP_DESCRIPTION := Movement and collision test
-APP_SOURCES := $(APP_DIR)source $(ENGINE_DIR) $(abspath $(APP_DIR)..)
+APP_SOURCES := $(ENGINE_DIR) $(abspath $(APP_DIR)..)
 APP_INCLUDES := $(ENGINE_DIR) $(abspath $(APP_DIR)..)
-APP_OBJECTS := main.o cvan.o cvco.o cvly.o cvsm.o movement.o player_animation.o room_view.o
+APP_OBJECTS := movement_demo.o cvan.o cvco.o cvly.o cvsm.o movement.o player_animation.o room_view.o
 
 include $(APP_DIR)../homebrew.mk

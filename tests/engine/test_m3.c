@@ -262,7 +262,7 @@ static void test_run_clip(const char *path)
     cvan_free(&atlas);
 
     const struct { unsigned offset; uint8_t value; } bad[] = {
-        {4, 2}, {6, 1}, {10, 15}, {12, 2}, {16, 5}, {18, 2}, {20, 1},
+        {4, 2}, {6, 1}, {10, 15}, {12, 2}, {16, CVAN_CLIP_COUNT}, {18, 2}, {20, 1},
         {24, 1}, {28, 0}, {44, 1}, {48, 1}
     };
     for (size_t i = 0; i < sizeof(bad) / sizeof(*bad); ++i) {

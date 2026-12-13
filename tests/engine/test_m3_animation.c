@@ -6,12 +6,12 @@
 
 static void test_frames(const CvanAtlas *atlas)
 {
-    static const uint64_t ends[CVAN_CLIP_COUNT][3] = {
+    static const uint64_t ends[][3] = {
         {140000, 360000, 540000}, {55000, 100000, 180000}, {65000, 145000, 245000},
         {60000, 145000, 260000}, {40000, 95000, 170000},
     };
     assert(atlas->count == 15);
-    for (int pose = 0; pose < CVAN_CLIP_COUNT; ++pose) {
+    for (int pose = CVAN_IDLE; pose <= CVAN_DASH; ++pose) {
         const CvanClip clip = atlas->clips[pose];
         const bool loop = pose == CVAN_IDLE || pose == CVAN_RUN || pose == CVAN_FALL;
         assert(clip.count == 3 && clip.duration_us == ends[pose][2] && clip.loop == loop);
