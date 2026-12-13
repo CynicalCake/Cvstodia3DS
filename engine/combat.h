@@ -32,6 +32,7 @@ typedef struct {
 extern const CvlyPoint combat_target_position;
 
 Combat combat_spawn(void);
+Combat combat_spawn_at(CvlyPoint feet);
 Combat combat_spawn_mobile(void);
 void combat_step(Combat *combat, const Player *player, bool attack_pressed);
 CombatBox combat_player_hurtbox(const Player *player);

@@ -22,6 +22,13 @@ static const char demo_title[] = "Cvstodia3DS M6";
 static const char demo_controls[] =
     "Cruceta arriba: puerta | Y ataque\nX cajas | SELECT reinicia | START sale\nCircle Pad mueve | A salto | B desliza";
 static const char *const room_directories[] = {"room-a", "room-b"};
+#elif defined(CVSTODIA_M7_DEMO)
+#include "encounter.h"
+enum { DEMO_DRAW_ITEMS = PLAYER_DRAW_ITEMS + 1 + 4 * 4 };
+static const char fallback_directory[] = "sdmc:/3ds/cvstodia-m7/";
+static const char demo_title[] = "Cvstodia3DS M7";
+static const char demo_controls[] =
+    "Circle Pad mueve | A salto | B desliza\nY ataque | X cajas\nSELECT reinicia | START sale";
 #else
 enum { DEMO_DRAW_ITEMS = PLAYER_DRAW_ITEMS + 1 + 4 * 4 };
 static const char fallback_directory[] = "sdmc:/3ds/cvstodia-m4/";
@@ -44,11 +51,19 @@ typedef struct {
 } SceneRoom;
 
 typedef struct {
+    CvanAtlas animation;
+    RoomPage page;
+} ActorAtlas;
+
+typedef struct {
     SceneRoom room;
     RoomPage sprite;
     CvsmDescriptor sprite_descriptor;
-    CvanAtlas animation;
-    RoomPage animation_page;
+    ActorAtlas player;
+#ifdef CVSTODIA_M7_DEMO
+    ActorAtlas enemy;
+    CvlyPoint enemy_feet;
+#endif
 } Scene;
 
 #ifdef CVSTODIA_M6_DEMO
@@ -197,7 +212,7 @@ static bool change_room(SceneRoom *room, Demo *demo, const char *launch_path, bo
 }
 #endif
 
-#ifndef CVSTODIA_COMBAT_DEMO
+#if !defined(CVSTODIA_COMBAT_DEMO) || defined(CVSTODIA_M7_DEMO)
 static const char *load_sprite(Scene *scene, const char *launch_path, size_t *texture_bytes)
 {
     char path[PATH_MAX + 1];
@@ -237,49 +252,74 @@ static const char *load_sprite(Scene *scene, const char *launch_path, size_t *te
 }
 #endif
 
-static const char *load_animation(Scene *scene, const char *launch_path, size_t *texture_bytes)
+static const char *load_atlas(ActorAtlas *atlas, const char *launch_path, const char *descriptor, const char *texture,
+                              unsigned required_poses, bool optional, size_t *texture_bytes)
 {
     char path[PATH_MAX + 1];
-    if (!data_path(path, sizeof(path), launch_path, "player.cvan"))
-        return "Ruta de player.cvan demasiado larga.";
+    if (!data_path(path, sizeof(path), launch_path, descriptor))
+        return "Ruta de CVAN demasiado larga.";
     FILE *file = fopen(path, "rb");
-#ifndef CVSTODIA_COMBAT_DEMO
-    if (!file && errno == ENOENT)
+    if (!file && optional && errno == ENOENT)
         return NULL;
-#endif
-    if (!file)
-        return strerror(errno);
-    const bool loaded = cvan_read(file, &scene->animation);
+    if (!file) {
+        const int error = errno;
+        puts(descriptor);
+        return strerror(error);
+    }
+    const bool loaded = cvan_read(file, &atlas->animation);
     fclose(file);
-    if (!loaded)
-        return "player.cvan v1 invalido.";
-#ifdef CVSTODIA_COMBAT_DEMO
+    if (!loaded) {
+        puts(descriptor);
+        return "Descriptor CVAN v1 invalido.";
+    }
     for (unsigned i = 0; i < CVAN_CLIP_COUNT; ++i) {
-        if (!scene->animation.clips[i].count)
-            return "Faltan poses M4 en player.cvan.";
+        if ((required_poses & (1u << i)) && !atlas->animation.clips[i].count) {
+            puts(descriptor);
+            return "Faltan poses requeridas en CVAN.";
+        }
     }
-#endif
 
-    if (!data_path(path, sizeof(path), launch_path, "player.t3x"))
-        return "Ruta de player.t3x demasiado larga.";
-    for (uint16_t i = 0; i < scene->animation.count; ++i) {
-        const size_t required = (size_t)scene->animation.frames[i].subtexture + 1;
-        if (required > scene->animation_page.required_images)
-            scene->animation_page.required_images = required;
+    if (!data_path(path, sizeof(path), launch_path, texture))
+        return "Ruta de atlas T3X demasiado larga.";
+    for (uint16_t i = 0; i < atlas->animation.count; ++i) {
+        const size_t required = (size_t)atlas->animation.frames[i].subtexture + 1;
+        if (required > atlas->page.required_images)
+            atlas->page.required_images = required;
     }
-    const char *error = room_view_load_page(path, &scene->animation_page, texture_bytes);
+    const char *error = room_view_load_page(path, &atlas->page, texture_bytes);
     if (error) {
         printf("%s\n", path);
         return error;
     }
-    for (uint16_t i = 0; i < scene->animation.count; ++i) {
-        const CvanFrame *frame = &scene->animation.frames[i];
-        const C2D_Image image = C2D_SpriteSheetGetImage(scene->animation_page.sheet, frame->subtexture);
-        if (image.subtex->width != frame->width || image.subtex->height != frame->height)
-            return "La hoja player.t3x no coincide con CVAN.";
+    for (uint16_t i = 0; i < atlas->animation.count; ++i) {
+        const CvanFrame *frame = &atlas->animation.frames[i];
+        const C2D_Image image = C2D_SpriteSheetGetImage(atlas->page.sheet, frame->subtexture);
+        if (image.subtex->width != frame->width || image.subtex->height != frame->height) {
+            printf("%s\n", texture);
+            return "Las dimensiones T3X no coinciden con CVAN.";
+        }
     }
     return NULL;
 }
+
+#ifdef CVSTODIA_M7_DEMO
+static const char *load_encounter(Scene *scene, const char *launch_path, size_t *texture_bytes)
+{
+    char path[PATH_MAX + 1];
+    if (!data_path(path, sizeof(path), launch_path, "encounter.txt"))
+        return "Ruta de encounter.txt demasiado larga.";
+    FILE *file = fopen(path, "rb");
+    if (!file)
+        return errno == ENOENT ? NULL : strerror(errno);
+    const bool loaded = encounter_read(file, &scene->room.collision, &scene->enemy_feet);
+    fclose(file);
+    if (!loaded)
+        return "Punto de encuentro invalido en encounter.txt.";
+
+    const unsigned enemy_poses = ((1u << CVAN_CLIP_COUNT) - 1) ^ ((1u << CVAN_TARGET_IDLE) - 1);
+    return load_atlas(&scene->enemy, launch_path, "enemy.cvan", "enemy.t3x", enemy_poses, false, texture_bytes);
+}
+#endif
 
 static float pad_axis(int axis, MovementMode mode)
 {
@@ -354,16 +394,16 @@ static bool draw_actor_image(CvlyPoint camera, const Player *actor, C2D_Image im
                            CVLY_VIEW_SCALE * actor->facing, CVLY_VIEW_SCALE);
 }
 
-static bool draw_actor_frame(const Scene *scene, const Player *actor, CvlyPoint camera, const CvanFrame *frame)
+static bool draw_actor_frame(const ActorAtlas *atlas, const Player *actor, CvlyPoint camera, const CvanFrame *frame)
 {
-    const C2D_Image image = C2D_SpriteSheetGetImage(scene->animation_page.sheet, frame->subtexture);
+    const C2D_Image image = C2D_SpriteSheetGetImage(atlas->page.sheet, frame->subtexture);
     return draw_actor_image(camera, actor, image, (CvsmPoint){frame->offset_x, frame->offset_y});
 }
 
 static bool draw_player(const Scene *scene, const Player *player, CvlyPoint camera, const CvanFrame *frame)
 {
     if (frame)
-        return draw_actor_frame(scene, player, camera, frame);
+        return draw_actor_frame(&scene->player, player, camera, frame);
     if (scene->sprite.sheet)
         return draw_actor_image(camera, player, C2D_SpriteSheetGetImage(scene->sprite.sheet, 0),
                                 cvsm_draw_origin(&scene->sprite_descriptor, 0, 0));
@@ -387,17 +427,17 @@ static const CvanPose counter_poses[] = {
     CVAN_TARGET_IDLE, CVAN_TARGET_HIT, CVAN_TARGET_WINDUP, CVAN_TARGET_ACTIVE, CVAN_TARGET_RECOVERY
 };
 
-static const CvanFrame *combat_frame(const Scene *scene, CvanPose pose, CombatAction action)
+static const CvanFrame *combat_frame(const ActorAtlas *atlas, CvanPose pose, CombatAction action)
 {
     const uint64_t elapsed = action.steps ? (action.steps - 1) * UINT64_C(1000000) / MOVEMENT_HZ : 0;
-    return cvan_frame(&scene->animation, pose, elapsed);
+    return cvan_frame(&atlas->animation, pose, elapsed);
 }
 
-static bool draw_target(const Scene *scene, const Combat *combat, CvlyPoint camera)
+static bool draw_target(const ActorAtlas *atlas, const Combat *combat, CvlyPoint camera)
 {
     const Player target = {.x = combat->target_feet.x, .y = combat->target_feet.y, .facing = combat->counter_facing};
     const CvanPose pose = combat->target_hp ? counter_poses[combat->counter.phase] : CVAN_TARGET_DOWN;
-    return draw_actor_frame(scene, &target, camera, combat_frame(scene, pose, combat->counter));
+    return draw_actor_frame(atlas, &target, camera, combat_frame(atlas, pose, combat->counter));
 }
 
 static bool draw_box(CvlyPoint camera, CombatBox box, u32 color)
@@ -435,18 +475,30 @@ static bool draw_door(const Demo *demo, CvlyPoint camera)
 }
 #endif
 
-static bool draw_scene(const Scene *scene, const Demo *demo, CvlyPoint camera,
-                       const CvanFrame *frame, bool overlay, u32 *drawn)
+static const CvanFrame *select_player_frame(const Scene *scene, const Demo *demo, Player *actor, CvanPose *pose)
 {
-    Player player = demo->player;
+    *actor = demo->player;
+    *pose = demo->animation.pose;
 #ifdef CVSTODIA_COMBAT_DEMO
     const Combat *combat = &demo->combat;
     if (!combat->player_hp) {
-        frame = combat_frame(scene, CVAN_DOWN, combat->attack);
-    } else if (combat->attack.phase != COMBAT_IDLE) {
-        player.facing = combat->attack_facing;
-        frame = combat_frame(scene, attack_poses[combat->attack.phase], combat->attack);
+        *pose = CVAN_DOWN;
+        return combat_frame(&scene->player, *pose, combat->attack);
     }
+    if (combat->attack.phase != COMBAT_IDLE) {
+        actor->facing = combat->attack_facing;
+        *pose = attack_poses[combat->attack.phase];
+        return combat_frame(&scene->player, *pose, combat->attack);
+    }
+#endif
+    return player_animation_frame(&scene->player.animation, demo->animation);
+}
+
+static bool draw_scene(const Scene *scene, const Demo *demo, CvlyPoint camera, const Player *actor,
+                       const CvanFrame *frame, bool overlay, u32 *drawn)
+{
+#ifndef CVSTODIA_COMBAT_DEMO
+    (void)demo;
 #endif
     const CvlyRoom *room = &scene->room.visual;
     /* The final layer of both M2 packages is in front of the player. */
@@ -457,13 +509,15 @@ static bool draw_scene(const Scene *scene, const Demo *demo, CvlyPoint camera,
 #ifdef CVSTODIA_M6_DEMO
             if (!draw_door(demo, camera))
                 return false;
-            if (demo->room == M6_CLOISTER && !draw_target(scene, combat, camera))
+            if (demo->room == M6_CLOISTER && !draw_target(&scene->player, &demo->combat, camera))
+#elif defined(CVSTODIA_M7_DEMO)
+            if (scene->enemy.page.sheet && !draw_target(&scene->enemy, &demo->combat, camera))
 #else
-            if (!draw_target(scene, combat, camera))
+            if (!draw_target(&scene->player, &demo->combat, camera))
 #endif
                 return false;
 #endif
-            if (!draw_player(scene, &player, camera, frame))
+            if (!draw_player(scene, actor, camera, frame))
                 return false;
         }
         if (i < room->layer_count && !room_view_draw_layer(room, &room->layers[i], scene->room.pages, camera, drawn))
@@ -472,13 +526,17 @@ static bool draw_scene(const Scene *scene, const Demo *demo, CvlyPoint camera,
     if (!overlay)
         return true;
 #ifdef CVSTODIA_COMBAT_DEMO
+#ifdef CVSTODIA_M7_DEMO
+    if (scene->enemy.page.sheet && !draw_combat_boxes(demo, camera))
+#else
     if (!draw_combat_boxes(demo, camera))
+#endif
         return false;
 #endif
     const u32 feet = C2D_Color32(255, 255, 255, 255);
     return draw_collision(&scene->room.collision, camera) &&
-        draw_edge(camera, player.x - 5, player.y, player.x + 5, player.y, feet) &&
-        draw_edge(camera, player.x, player.y - 5, player.x, player.y + 5, feet);
+        draw_edge(camera, actor->x - 5, actor->y, actor->x + 5, actor->y, feet) &&
+        draw_edge(camera, actor->x, actor->y - 5, actor->x, actor->y + 5, feet);
 }
 
 static void record_frame(FrameStats *stats, u64 end, u32 pieces)
@@ -518,11 +576,13 @@ static void show_stats(const Player *player, CvlyPoint camera, u32 pieces, const
 }
 
 #ifndef CVSTODIA_M6_DEMO
-static Demo spawn_demo(const CvcoRoom *room, MovementMode mode)
+static Demo spawn_demo(const Scene *scene, MovementMode mode)
 {
-    Demo demo = {.player = movement_spawn(room, mode)};
+    Demo demo = {.player = movement_spawn(&scene->room.collision, mode)};
     demo.animation.pose = player_pose(&demo.player);
-#ifdef CVSTODIA_COMBAT_DEMO
+#ifdef CVSTODIA_M7_DEMO
+    demo.combat = combat_spawn_at(scene->enemy_feet);
+#elif defined(CVSTODIA_COMBAT_DEMO)
     demo.combat = combat_spawn();
 #endif
     return demo;
@@ -554,7 +614,8 @@ static void show_room(const Scene *scene, const Demo *demo, const RoomStatus *st
     if (cloister)
         printf("Centinela %s | %s", target, results[combat->counter_result]);
     putchar('\n');
-    printf("\x1b[KFormas %" PRIu32 " | CVAN %u cuadros\n", scene->room.collision.count, scene->animation.count);
+    printf("\x1b[KFormas %" PRIu32 " | CVAN %u cuadros\n", scene->room.collision.count,
+           scene->player.animation.count);
     printf("\x1b[KTexturas sala %zu B\n", scene->room.texture_bytes);
     printf("\x1b[KAtlas %zu B | pico %zu B\n", status->shared_bytes, status->peak_bytes);
     printf("\x1b[KUltima carga %.2f ms\n", status->elapsed / CPU_TICKS_PER_MSEC);
@@ -585,6 +646,24 @@ static void show_combat(const Combat *combat, Combat *shown)
 }
 #endif
 
+#ifdef CVSTODIA_M7_DEMO
+static void show_local_pose(const Scene *scene, CvanPose pose, const CvanFrame *frame)
+{
+    static const char *const names[] = {
+        [CVAN_IDLE] = "Reposo", [CVAN_RUN] = "Carrera", [CVAN_JUMP] = "Salto",
+        [CVAN_FALL] = "Caida", [CVAN_DASH] = "Desliza", [CVAN_WINDUP] = "Prepara",
+        [CVAN_ACTIVE] = "Golpe", [CVAN_RECOVERY] = "Recupera", [CVAN_DOWN] = "Derrota"
+    };
+    if (frame) {
+        const CvanClip clip = scene->player.animation.clips[pose];
+        const unsigned index = (unsigned)(frame - scene->player.animation.frames) - clip.first + 1;
+        printf("\x1b[11;1H\x1b[K%s | CVAN %u/%u\n", names[pose], index, clip.count);
+    } else {
+        printf("\x1b[11;1H\x1b[K%s | reserva sprite.t3x\n", names[pose]);
+    }
+}
+#endif
+
 #ifdef CVSTODIA_M6_DEMO
 static const char *play_scene(C3D_RenderTarget *top, Scene *scene, const char *launch_path, RoomStatus *status)
 #else
@@ -596,7 +675,11 @@ static const char *play_scene(C3D_RenderTarget *top, const Scene *scene)
     Demo demo = m6_reset(&scene->room.collision);
 #else
     const MovementMode mode = scene->room.visual.layer_count ? MOVEMENT_PC : MOVEMENT_FIXTURE;
-    Demo demo = spawn_demo(&scene->room.collision, mode);
+    Demo demo = spawn_demo(scene, mode);
+#endif
+#ifdef CVSTODIA_M7_DEMO
+    const bool combat_enabled = scene->enemy.page.sheet != NULL;
+    CvanPose shown_pose = CVAN_CLIP_COUNT;
 #endif
     MovementInput input = {0};
 #ifdef CVSTODIA_COMBAT_DEMO
@@ -637,7 +720,7 @@ static const char *play_scene(C3D_RenderTarget *top, const Scene *scene)
         }
 #else
         if (pressed & KEY_SELECT) {
-            demo = spawn_demo(&scene->room.collision, mode);
+            demo = spawn_demo(scene, mode);
             stats = (FrameStats){0};
             input = (MovementInput){0};
             accumulator = 0;
@@ -676,6 +759,9 @@ static const char *play_scene(C3D_RenderTarget *top, const Scene *scene)
 #endif
                 movement_step(&scene->room.collision, &demo.player, input);
 #ifdef CVSTODIA_COMBAT_DEMO
+#ifdef CVSTODIA_M7_DEMO
+            if (combat_enabled)
+#endif
             combat_step(&demo.combat, &demo.player, start_attack);
             attack_pressed = false;
 #endif
@@ -689,30 +775,48 @@ static const char *play_scene(C3D_RenderTarget *top, const Scene *scene)
             continue;
         const CvlyPoint camera = movement_camera(&scene->room.visual, &demo.player);
         u32 drawn = 0;
-        const CvanFrame *frame = player_animation_frame(&scene->animation, demo.animation);
-        const bool complete = draw_scene(scene, &demo, camera, frame, overlay, &drawn);
+        Player actor;
+        CvanPose pose;
+        const CvanFrame *frame = select_player_frame(scene, &demo, &actor, &pose);
+        const bool complete = draw_scene(scene, &demo, camera, &actor, frame, overlay, &drawn);
         C3D_FrameEnd(0);
         if (!complete)
             return "Demasiados elementos visibles por frame.";
         const u64 end = svcGetSystemTick();
         record_frame(&stats, end, drawn);
 #if defined(CVSTODIA_COMBAT_DEMO) && !defined(CVSTODIA_M6_DEMO)
+#ifdef CVSTODIA_M7_DEMO
+        if (combat_enabled)
+#endif
         show_combat(&demo.combat, &shown);
 #endif
+#ifdef CVSTODIA_M7_DEMO
+        if (end >= next_display || pose != shown_pose) {
+            shown_pose = pose;
+            show_local_pose(scene, pose, frame);
+#else
         if (end >= next_display) {
+#endif
 #ifdef CVSTODIA_M6_DEMO
             show_room(scene, &demo, status);
 #endif
             show_stats(&demo.player, camera, drawn, &stats);
 #ifndef CVSTODIA_COMBAT_DEMO
-            if (scene->animation.count)
-                printf("\x1b[KPose %d | cuadro %u\n", demo.animation.pose,
-                       frame ? (unsigned)(frame - scene->animation.frames) + 1 : 0);
+            if (scene->player.animation.count)
+                printf("\x1b[KPose %d | cuadro %u\n", pose,
+                       frame ? (unsigned)(frame - scene->player.animation.frames) + 1 : 0);
 #endif
             next_display = end + SYSCLOCK_ARM11 / 4;
         }
     }
     return NULL;
+}
+
+static void free_atlas(ActorAtlas *atlas)
+{
+    if (atlas->page.sheet)
+        C2D_SpriteSheetFree(atlas->page.sheet);
+    cvan_free(&atlas->animation);
 }
 
 static const char *run_scene(Scene *scene, const char *launch_path)
@@ -749,14 +853,30 @@ static const char *run_scene(Scene *scene, const char *launch_path)
         error = scene->room.pages ? room_view_load_pages(&scene->room.visual, scene->room.pages, launch_path,
                                                          fallback_directory, &texture_bytes, NULL, NULL)
                                   : "Memoria insuficiente para las paginas.";
-#ifndef CVSTODIA_COMBAT_DEMO
+#if !defined(CVSTODIA_COMBAT_DEMO) || defined(CVSTODIA_M7_DEMO)
         if (!error)
             error = load_sprite(scene, launch_path, &texture_bytes);
 #endif
 #endif
     }
+    if (!error) {
+#if defined(CVSTODIA_COMBAT_DEMO) && !defined(CVSTODIA_M7_DEMO)
+        const unsigned required = (1u << CVAN_CLIP_COUNT) - 1;
+#else
+        const unsigned required = 0;
+#endif
+#ifdef CVSTODIA_COMBAT_DEMO
+        const bool optional = false;
+#else
+        const bool optional = true;
+#endif
+        error = load_atlas(&scene->player, launch_path, "player.cvan", "player.t3x", required, optional,
+                           &texture_bytes);
+    }
+#ifdef CVSTODIA_M7_DEMO
     if (!error)
-        error = load_animation(scene, launch_path, &texture_bytes);
+        error = load_encounter(scene, launch_path, &texture_bytes);
+#endif
     if (!error) {
 #ifdef CVSTODIA_COMBAT_DEMO
         /* Asset paths can wrap and scroll the loading console. Start the HUD at row one. */
@@ -771,11 +891,23 @@ static const char *run_scene(Scene *scene, const char *launch_path)
         status.peak_bytes = status.shared_bytes + scene->room.texture_bytes;
         error = play_scene(top, scene, launch_path, &status);
 #else
+#ifdef CVSTODIA_M7_DEMO
+        printf("\x1b[6;1H");
+#endif
         printf("Formas %" PRIu32 " | carga %.2f ms\n", scene->room.collision.count,
                (svcGetSystemTick() - start) / CPU_TICKS_PER_MSEC);
         printf("Texturas %zu bytes\n", texture_bytes);
-        if (scene->animation.count)
-            printf("Animacion CVAN | %u cuadros\n", scene->animation.count);
+#ifdef CVSTODIA_M7_DEMO
+        printf("\x1b[8;1HSala room.cvly | %u paginas\n", scene->room.visual.page_count);
+        printf("player.cvan/t3x | %u cuadros\n", scene->player.animation.count);
+        if (scene->enemy.page.sheet)
+            printf("enemy.cvan/t3x | %.1f, %.1f\n", scene->enemy_feet.x, scene->enemy_feet.y);
+        else
+            printf("Modo recorrido\n");
+#else
+        if (scene->player.animation.count)
+            printf("Animacion CVAN | %u cuadros\n", scene->player.animation.count);
+#endif
 #ifndef CVSTODIA_COMBAT_DEMO
         puts(demo_controls);
 #endif
@@ -790,8 +922,10 @@ static const char *run_scene(Scene *scene, const char *launch_path)
     }
     if (scene->sprite.sheet)
         C2D_SpriteSheetFree(scene->sprite.sheet);
-    if (scene->animation_page.sheet)
-        C2D_SpriteSheetFree(scene->animation_page.sheet);
+    free_atlas(&scene->player);
+#ifdef CVSTODIA_M7_DEMO
+    free_atlas(&scene->enemy);
+#endif
     free_room(&scene->room);
     C2D_Fini();
     C3D_Fini();
@@ -806,7 +940,6 @@ int main(int argc, char *argv[])
 
     Scene scene = {0};
     const char *error = run_scene(&scene, argc > 0 ? argv[0] : NULL);
-    cvan_free(&scene.animation);
     free_room(&scene.room);
     if (error) {
         printf("\n%s\nPulsa START para salir.\n", error);

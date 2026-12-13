@@ -11,9 +11,14 @@ static const unsigned target_timing[] = {
 
 Combat combat_spawn(void)
 {
+    return combat_spawn_at(combat_target_position);
+}
+
+Combat combat_spawn_at(CvlyPoint feet)
+{
     return (Combat){
         .player_hp = COMBAT_PLAYER_HP, .target_hp = COMBAT_TARGET_HP, .attack_facing = 1, .counter_facing = -1,
-        .target_feet = combat_target_position
+        .target_feet = feet
     };
 }
 
@@ -124,8 +129,8 @@ void combat_step(Combat *combat, const Player *player, bool attack_pressed)
         combat->attack_result = deal_damage(attack, &combat->target_hp);
         if (!mobile && combat->target_hp && counter->phase == COMBAT_IDLE) {
             *counter = (CombatAction){.phase = COMBAT_REACT};
-            if (player->x != combat_target_position.x)
-                combat->counter_facing = player->x < combat_target_position.x ? -1 : 1;
+            if (player->x != combat->target_feet.x)
+                combat->counter_facing = player->x < combat->target_feet.x ? -1 : 1;
         }
     }
     if (attack->phase != COMBAT_IDLE)
