@@ -16,6 +16,7 @@ from .m3_collision import convert_m3_collision, generate_synthetic_m3_fixture, r
 from .m4_combat import generate_m4_combat_manifest, validate_m4_target_manifest
 from .m5_artpack import generate_m5_art_sources, pack_m5_sd, read_cvan
 from .m6_fixture import generate_m6_fixture_manifest, validate_m6_fixture_manifest
+from .m6_two_room import generate_m6_art_sources, pack_m6_data, validate_m6_data
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -100,6 +101,20 @@ def main(argv: list[str] | None = None) -> int:
     m6v.add_argument("manifest", type=Path, help="Input m6-fixture.json path")
     m6v.add_argument("--room-a-cvco", type=Path, default=None, help="Optional Room A room.cvco path to cross-check")
     m6v.add_argument("--room-b-cvco", type=Path, default=None, help="Optional Room B room.cvco path to cross-check")
+
+    m6g = sub.add_parser("m6-generate-art", help="Generate M6 Room A, Room B, and 47-frame actor art sources")
+    m6g.add_argument("output_dir", type=Path, help="Output source directory for room-a/ and room-b/")
+    m6g.add_argument("--m5-source", type=Path, default=None, help="Optional M5 pack_manifest.json to reuse unchanged clips")
+    m6g.add_argument("--preview-dir", type=Path, default=None, help="Optional directory to write visual review PNGs")
+
+    m6p = sub.add_parser("m6-pack-data", help="Convert M6 two-room sources into reproducible data/ directory")
+    m6p.add_argument("src_dir", type=Path, help="Input source directory containing room-a/ and room-b/")
+    m6p.add_argument("out_data_dir", type=Path, help="Output data/ directory alongside boot.3dsx")
+    m6p.add_argument("--wsl-distro", default="Ubuntu", help="WSL distro providing tex3ds (default: Ubuntu)")
+
+    m6d = sub.add_parser("m6-validate-data", help="Validate M6 data/ tree, T3X headers, CVAN/CVLY/CVCO, and fixture")
+    m6d.add_argument("data_dir", type=Path, help="Input data/ directory to validate")
+    m6d.add_argument("fixture_manifest", type=Path, help="Input m6-fixture.json path")
 
     ins = sub.add_parser("inspect", help="Inspect a .cvsp, .cvrm, .cvsm, .cvly, .cvco, or .cvan binary file")
     ins.add_argument("file", type=Path)
@@ -187,6 +202,26 @@ def main(argv: list[str] | None = None) -> int:
             room_a_cvco=args.room_a_cvco,
             room_b_cvco=args.room_b_cvco,
         )
+        print(json.dumps(res, indent=2))
+        return 0
+    if args.cmd == "m6-generate-art":
+        res = generate_m6_art_sources(
+            args.output_dir,
+            m5_source_manifest=args.m5_source,
+            preview_dir=args.preview_dir,
+        )
+        print(json.dumps(res, indent=2))
+        return 0
+    if args.cmd == "m6-pack-data":
+        res = pack_m6_data(
+            args.src_dir,
+            args.out_data_dir,
+            wsl_distro=args.wsl_distro,
+        )
+        print(json.dumps(res, indent=2))
+        return 0
+    if args.cmd == "m6-validate-data":
+        res = validate_m6_data(args.data_dir, args.fixture_manifest)
         print(json.dumps(res, indent=2))
         return 0
     if args.cmd == "inspect":
