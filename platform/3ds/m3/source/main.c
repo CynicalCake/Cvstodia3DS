@@ -8,6 +8,7 @@
 #include "cvan.h"
 #include "cvsm.h"
 #include "movement.h"
+#include "player_animation.h"
 #include "room_view.h"
 
 enum { PAD_DEAD_ZONE = 12, PAD_FULL = 156, PLAYER_DRAW_ITEMS = 4 };
@@ -211,13 +212,12 @@ static bool draw_collision(const CvcoRoom *room, CvlyPoint camera)
 
 static bool draw_player(const Scene *scene, const Player *player, CvlyPoint camera, const CvanFrame *frame)
 {
-    if (scene->sprite.sheet) {
+    if (frame || scene->sprite.sheet) {
         const C2D_Image image = frame ? C2D_SpriteSheetGetImage(scene->animation_page.sheet, frame->subtexture)
                                       : C2D_SpriteSheetGetImage(scene->sprite.sheet, 0);
         const CvsmPoint offset = frame ? (CvsmPoint){frame->offset_x, frame->offset_y}
                                        : cvsm_draw_origin(&scene->sprite_descriptor, 0, 0);
-        const double left = player->facing > 0 ? offset.x : -offset.x - image.subtex->width;
-        const double x = player->x + left, y = player->y + offset.y;
+        const double x = player_sprite_left(player, offset.x, image.subtex->width), y = player->y + offset.y;
         if (x + image.subtex->width < camera.x - 320.0 || x > camera.x + 320.0 ||
             y + image.subtex->height < camera.y - 180.0 || y > camera.y + 180.0)
             return true;
@@ -289,15 +289,6 @@ static void show_stats(const Player *player, CvlyPoint camera, u32 pieces, const
     }
 }
 
-static CvanPose player_pose(const Player *player)
-{
-    if (!player->grounded)
-        return player->vy < 0.0 ? CVAN_JUMP : CVAN_FALL;
-    if (player->slide_steps)
-        return CVAN_DASH;
-    return player->vx != 0.0 ? CVAN_RUN : CVAN_IDLE;
-}
-
 static const char *play_scene(C3D_RenderTarget *top, const Scene *scene)
 {
     const MovementMode mode = scene->visual.layer_count ? MOVEMENT_PC : MOVEMENT_FIXTURE;
@@ -306,8 +297,7 @@ static const char *play_scene(C3D_RenderTarget *top, const Scene *scene)
     bool overlay = !scene->sprite.sheet;
     u64 last_time = svcGetSystemTick(), accumulator = 0, next_display = 0;
     FrameStats stats = {0};
-    CvanPose pose = player_pose(&player);
-    uint64_t pose_steps = 0;
+    PlayerAnimation animation = {.pose = player_pose(&player)};
     while (aptMainLoop()) {
         hidScanInput();
         const u32 pressed = hidKeysDown();
@@ -323,8 +313,7 @@ static const char *play_scene(C3D_RenderTarget *top, const Scene *scene)
             accumulator = 0;
             last_time = now;
             next_display = 0;
-            pose = player_pose(&player);
-            pose_steps = 0;
+            animation = (PlayerAnimation){.pose = player_pose(&player)};
         }
 
         circlePosition pad;
@@ -342,16 +331,14 @@ static const char *play_scene(C3D_RenderTarget *top, const Scene *scene)
             movement_step(&scene->collision, &player, input);
             input.jump = input.slide = false;
             accumulator -= SYSCLOCK_ARM11;
-            const CvanPose next_pose = player_pose(&player);
-            pose_steps = next_pose == pose ? pose_steps + 1 : 0;
-            pose = next_pose;
+            player_animation_step(&animation, &player);
         }
 
         if (!room_view_begin(top))
             continue;
         const CvlyPoint camera = movement_camera(&scene->visual, &player);
         u32 drawn = 0;
-        const CvanFrame *frame = cvan_frame(&scene->animation, pose, pose_steps * 1000000 / MOVEMENT_HZ);
+        const CvanFrame *frame = player_animation_frame(&scene->animation, animation);
         const bool complete = draw_scene(scene, &player, camera, frame, overlay, &drawn);
         C3D_FrameEnd(0);
         if (!complete)
@@ -361,7 +348,7 @@ static const char *play_scene(C3D_RenderTarget *top, const Scene *scene)
         if (end >= next_display) {
             show_stats(&player, camera, drawn, &stats);
             if (scene->animation.count)
-                printf("\x1b[KPose %d | cuadro %u\n", pose,
+                printf("\x1b[KPose %d | cuadro %u\n", animation.pose,
                        frame ? (unsigned)(frame - scene->animation.frames) + 1 : 0);
             next_display = end + SYSCLOCK_ARM11 / 4;
         }
@@ -394,9 +381,9 @@ static const char *run_scene(Scene *scene, const char *launch_path)
                              : "Memoria insuficiente para las paginas.";
         if (!error)
             error = load_sprite(scene, launch_path, &texture_bytes);
-        if (!error)
-            error = load_animation(scene, launch_path, &texture_bytes);
     }
+    if (!error)
+        error = load_animation(scene, launch_path, &texture_bytes);
     if (!error) {
         printf("Formas %" PRIu32 " | carga %.2f ms\n", scene->collision.count,
                (svcGetSystemTick() - start) / CPU_TICKS_PER_MSEC);
