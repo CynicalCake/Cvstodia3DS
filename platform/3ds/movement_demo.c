@@ -24,7 +24,7 @@ static const char demo_controls[] =
 static const char *const room_directories[] = {"room-a", "room-b"};
 #elif defined(CVSTODIA_M7_DEMO)
 #include "encounter.h"
-enum { DEMO_DRAW_ITEMS = PLAYER_DRAW_ITEMS + 1 + 4 * 4 };
+enum { DEMO_DRAW_ITEMS = PLAYER_DRAW_ITEMS + 1 + 4 * 4 + 3 };
 static const char fallback_directory[] = "sdmc:/3ds/cvstodia-m7/";
 static const char demo_title[] = "Cvstodia3DS M7";
 static const char demo_controls[] =
@@ -475,6 +475,20 @@ static bool draw_door(const Demo *demo, CvlyPoint camera)
 }
 #endif
 
+#ifdef CVSTODIA_M7_DEMO
+static bool draw_fallback_slash(CvlyPoint camera, const Player *actor, unsigned steps)
+{
+    const double x = actor->x, y = actor->y;
+    const int facing = actor->facing;
+    const double sweep = steps * 1.5;
+    const u32 edge = C2D_Color32(255, 239, 192, 255);
+    const u32 trail = C2D_Color32(238, 166, 91, 220);
+    return draw_edge(camera, x + 14 * facing, y - 28 + sweep, x + 38 * facing, y - 23 + sweep, edge) &&
+           draw_edge(camera, x + 38 * facing, y - 23 + sweep, x + 28 * facing, y - 10 + sweep, edge) &&
+           draw_edge(camera, x + 16 * facing, y - 25 + sweep, x + 32 * facing, y - 21 + sweep, trail);
+}
+#endif
+
 static const CvanFrame *select_player_frame(const Scene *scene, const Demo *demo, Player *actor, CvanPose *pose)
 {
     *actor = demo->player;
@@ -519,6 +533,11 @@ static bool draw_scene(const Scene *scene, const Demo *demo, CvlyPoint camera, c
 #endif
             if (!draw_player(scene, actor, camera, frame))
                 return false;
+#ifdef CVSTODIA_M7_DEMO
+            if (!frame && demo->combat.attack.phase == COMBAT_ACTIVE &&
+                !draw_fallback_slash(camera, actor, demo->combat.attack.steps))
+                return false;
+#endif
         }
         if (i < room->layer_count && !room_view_draw_layer(room, &room->layers[i], scene->room.pages, camera, drawn))
             return false;
@@ -642,6 +661,12 @@ static void show_combat(const Combat *combat, Combat *shown)
            combat->target_hp, COMBAT_TARGET_HP);
     printf("\x1b[KAtaque %s | %s\n", phases[combat->attack.phase], results[combat->attack_result]);
     printf("\x1b[KBlanco %s | %s\n", phases[combat->counter.phase], results[combat->counter_result]);
+#ifdef CVSTODIA_M7_DEMO
+    if (!combat->target_hp) {
+        printf("\x1b[KEncuentro superado | SELECT reinicia\n");
+        return;
+    }
+#endif
     printf("\x1b[K%s\n", combat->player_hp ? "" : "Pulsa SELECT para volver a probar");
 }
 #endif

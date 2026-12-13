@@ -62,24 +62,26 @@ static void test_route(const CvcoRoom *room, const CvlyRoom *visual, const CvanA
     assert(camera.x == visual->min.x);
 }
 
-static void test_attack(const CvanAtlas *atlas, CvlyPoint feet, int facing)
+static void test_attack(const CvanAtlas *atlas, CvlyPoint feet, int facing, bool has_attack_frames)
 {
     Player player = {.x = feet.x - 32 * facing, .y = feet.y, .grounded = true, .facing = facing};
     Combat combat = combat_spawn_at(feet);
     combat_step(&combat, &player, true);
     assert(combat.attack.phase == COMBAT_WINDUP && combat.attack_facing == facing);
-    assert(cvan_frame(atlas, CVAN_WINDUP, 0));
+    assert((cvan_frame(atlas, CVAN_WINDUP, 0) != NULL) == has_attack_frames);
     player.facing = -facing;
     for (unsigned i = 0; i < 4; ++i)
         combat_step(&combat, &player, false);
     assert(combat.attack.phase == COMBAT_ACTIVE && combat.attack_facing == facing);
-    assert(cvan_frame(atlas, CVAN_ACTIVE, 0) && combat.attack_result == COMBAT_HIT);
+    assert((cvan_frame(atlas, CVAN_ACTIVE, 0) != NULL) == has_attack_frames);
+    assert(combat.attack_result == COMBAT_HIT);
     assert(combat.target_hp == 2 && combat.counter_facing == -facing);
     const CombatBox target = combat_target_hurtbox(&combat);
     assert(target.left == feet.x - 12 && target.right == feet.x + 12 && target.bottom == feet.y);
     for (unsigned i = 0; i < 6; ++i)
         combat_step(&combat, &player, false);
-    assert(combat.attack.phase == COMBAT_RECOVERY && cvan_frame(atlas, CVAN_RECOVERY, 0));
+    assert(combat.attack.phase == COMBAT_RECOVERY);
+    assert((cvan_frame(atlas, CVAN_RECOVERY, 0) != NULL) == has_attack_frames);
     assert(combat.target_hp == 2);
     combat = combat_spawn_at(feet);
     assert(combat.target_hp == 3 && combat.player_hp == 5 && combat.attack.phase == COMBAT_IDLE);
@@ -100,7 +102,8 @@ static void test_invalid_encounters(const CvcoRoom *room)
 
 int main(int argc, char **argv)
 {
-    assert(argc == 2 || (argc == 3 && strcmp(argv[2], "--combat") == 0));
+    assert(argc == 2 || (argc == 3 &&
+        (strcmp(argv[2], "--combat") == 0 || strcmp(argv[2], "--combat-fallback") == 0)));
     CvcoRoom room = {0};
     CvlyRoom visual = {0};
     CvanAtlas player = {0};
@@ -130,8 +133,9 @@ int main(int argc, char **argv)
             assert(!cvan_frame(&player, pose, 0));
         }
         assert(!cvan_frame(&enemy, CVAN_RUN, 0));
-        test_attack(&player, feet, 1);
-        test_attack(&player, feet, -1);
+        const bool has_attack_frames = strcmp(argv[2], "--combat") == 0;
+        test_attack(&player, feet, 1, has_attack_frames);
+        test_attack(&player, feet, -1, has_attack_frames);
         cvan_free(&enemy);
     } else {
         assert(!cvan_frame(&player, CVAN_WINDUP, 0));
