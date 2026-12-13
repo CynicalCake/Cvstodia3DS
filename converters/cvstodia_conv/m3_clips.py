@@ -20,6 +20,32 @@ CVAN_POSES = {
     "fall": 3,
     "dash": 4,
 }
+CVAN_M4_POSES = {
+    "idle": 0,
+    "run": 1,
+    "jump": 2,
+    "fall": 3,
+    "dash": 4,
+    "windup": 5,
+    "active": 6,
+    "recovery": 7,
+    "down": 8,
+    "target_idle": 9,
+    "target_windup": 10,
+    "target_active": 11,
+    "target_recovery": 12,
+    "target_hit": 13,
+    "target_down": 14,
+}
+CVAN_M4_POSE_ALIASES = {
+    **CVAN_M4_POSES,
+    "player_idle": 0,
+    "player_run": 1,
+    "player_jump": 2,
+    "player_fall": 3,
+    "player_dash": 4,
+    "penitent_dodge_anim": 4,
+}
 SYNTHETIC_CLIP_POSES = ("idle", "jump", "fall", "dash")
 DEFAULT_PPU = 32.0
 DEFAULT_SAMPLE_RATE_HZ = 100.0
@@ -200,6 +226,8 @@ _CLIP_SPECS: dict[str, dict[str, Any]] = {
 def validate_clip_manifest(
     manifest: dict[str, Any],
     sheet_source: bytes | str | Path,
+    *,
+    max_clip_id: int = 4,
 ) -> dict[str, Any]:
     """Strictly validate a clip_manifest.json against its PNG sprite sheet and CVAN v1 rules."""
     sheet_bytes = (
@@ -224,8 +252,8 @@ def validate_clip_manifest(
         )
 
     clip_id = manifest.get("clip_id")
-    if clip_id is not None and (not isinstance(clip_id, int) or clip_id < 0 or clip_id > 4):
-        raise ValueError(f"clip_id must be in 0..4, got {clip_id}")
+    if clip_id is not None and (not isinstance(clip_id, int) or isinstance(clip_id, bool) or clip_id < 0 or clip_id > max_clip_id):
+        raise ValueError(f"clip_id must be in 0..{max_clip_id}, got {clip_id}")
 
     if not isinstance(manifest.get("loop"), bool):
         raise ValueError(f"loop must be boolean, got {manifest.get('loop')!r}")
