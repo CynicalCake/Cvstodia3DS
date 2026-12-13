@@ -59,8 +59,9 @@ La prueba física cubrió el arranque, el render sintético y la salida.
 
 ## M8 · Tres salas, combate animado e inventario
 
-- [x] Definir el contrato y dejar los encargos separados para motor, datos y el piloto de Graphify.
+- [x] Definir el contrato y dejar los encargos para motor, datos y el grafo interno de desarrollo.
 - [ ] Probar el recorrido con puertas y estado de sesión cargados desde los datos de una zona.
+- [ ] Cotejar trazas de frenado, salto, dash y ataque y dejar registradas las diferencias y su procedencia.
 - [ ] Integrar tres salas propias, dos atlas, HUD, pausa y dos ítems con funciones distintas.
 - [ ] Preparar un solo ZIP y verificarlo en Azahar y después en New Nintendo 3DS. [Contrato, entregas y aceptación](M8.md)
 

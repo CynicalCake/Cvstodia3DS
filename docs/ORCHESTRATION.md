@@ -32,7 +32,7 @@ La variante de encuentro está en `local-assets/m7/encuentro-local/`. Carga el t
 
 ## M8 · Próxima entrega integrada
 
-Ambos agentes pueden empezar desde su entrega M7 usando el ejemplo de `zone.txt`. Antigravity prepara el recorrido, los atlas, el empaquetador interno y el piloto de Graphify. Codex implementa el lector de zona, el estado compartido entre salas, HUD, pausa e inventario. Cuando los dos informes estén listos, esta sesión u otra de coordinación puede ensamblar `artifacts/m8/cvstodia-m8-sd.zip` siguiendo la lista de aceptación. [Contrato M8](M8.md) · [Codex](../prompts/CODEX.md) · [Antigravity](../prompts/ANTIGRAVITY.md)
+Ambos agentes pueden empezar desde su entrega M7 usando el ejemplo de `zone.txt`. Antigravity prepara el recorrido, los atlas, el registro de evidencias de PC y el grafo interno de desarrollo. Codex implementa el lector de zona, el estado entre salas, HUD, pausa e inventario, y comprueba las trazas de movimiento y ataque. Cuando lleguen los dos informes, la sesión de coordinación puede ensamblar `artifacts/m8/cvstodia-m8-sd.zip` y verificar las tres salas de principio a fin. [Contrato M8](M8.md) · [Codex](../prompts/CODEX.md) · [Antigravity](../prompts/ANTIGRAVITY.md)
 
 ## Ramas y entregas
 
