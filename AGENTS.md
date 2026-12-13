@@ -1,7 +1,7 @@
 # Cvstodia3DS — instrucciones compartidas
 
 ## Objetivo y alcance
-Port homebrew nativo no oficial de Blasphemous (2019) para New Nintendo 3DS, a partir de una copia legítima de Steam con DLC. Preservar jugabilidad, pixel art y ambientación. M0 a M6 tienen validación en hardware con el alcance registrado de cada prueba. El objetivo actual es [M7, recuperar el recorrido con los datos locales de M3](docs/M7.md). El objetivo inicial es 30 FPS estables, sujetos a medición.
+Port homebrew nativo no oficial de Blasphemous (2019) para New Nintendo 3DS, a partir de una copia legítima de Steam con DLC. Preservar jugabilidad, pixel art y ambientación. M0 a M7 tienen pruebas en hardware con el alcance registrado de cada una. El objetivo actual es [M8, un recorrido original de tres salas con combate animado e inventario](docs/M8.md). El objetivo inicial es 30 FPS estables, sujetos a medición.
 
 ## Ubicaciones
 - Raíz general Windows: `E:\Proyectos\3ds-ports\cvstodia3ds`.

@@ -1,6 +1,6 @@
 # Traspaso de Cvstodia3DS · 13 de diciembre de 2026
 
-> Retoma la coordinación de Cvstodia3DS desde `E:\Proyectos\3ds-ports\cvstodia3ds`. M6 está validado en consola. La prioridad de M7 es recuperar el recorrido con los datos locales de M3 en el motor actual. Consulta el [estado del proyecto](STATUS.md) y comprueba las ramas antes de integrar entregas.
+> Retoma la coordinación de Cvstodia3DS desde `E:\Proyectos\3ds-ports\cvstodia3ds`. M7 tiene un encuentro local validado en consola con la pose de reserva. M8 es la primera zona de tres salas con combate animado, HUD, pausa e inventario. Consulta el [estado del proyecto](STATUS.md) y comprueba las ramas antes de integrar entregas.
 
 ## Estado de los hitos
 
@@ -13,6 +13,7 @@
 | M4 | Combate terrestre en ambos sentidos, daño, contraataque y derrota del blanco. El HUD corregido se vio en consola con 31 cuadros, 59,8 FPS de media y un máximo de 17,04 ms. |
 | M5 | Variante visual de 47 cuadros validada en New Nintendo 3DS. Daño en ambos sentidos, derrota del blanco, reinicio con SELECT y salida con START. 59,8 FPS de media y 17,12 ms de máximo por cuadro. |
 | M6 | Dos salas conectadas, centinela móvil, estado conservado al regresar y reinicio. ZIP integrado validado en hardware a 59,8 FPS de media y 17,04 ms de máximo en la foto del claustro. |
+| M7 | Encuentro en el tramo local con el atlas de carrera y el sprite de reserva. Victoria confirmada en hardware a 59,0 FPS y 33,49 ms de máximo. El ataque todavía se representa con un destello. |
 
 [Estado detallado](STATUS.md) · [Pruebas de M4](engine/M4.md#resultado-en-new-nintendo-3ds) · [Resultado de M5](M5.md#resultado-en-new-nintendo-3ds)
 
@@ -25,13 +26,17 @@ El Relicario Centinela patrulla y persigue al jugador en el *Claustro de Ceniza 
 
 El ZIP integrado, `artifacts/m6/cvstodia-m6-sd.zip`, conserva ese ejecutable y usa el paquete de datos de Antigravity. El responsable del proyecto confirmó en consola la ida y vuelta, el estado conservado y **SELECT**. [Entrega y cierre físico](M6.md#cierre-físico-del-paquete-integrado)
 
-## M7 · Recuperar el recorrido con datos locales
+## M7 · Encuentro local
 
-La base de datos para la primera prueba es `local-assets/m3/ready-for-sd/3ds/cvstodia-m3-real/`. Antigravity retoma la auditoría y la conversión interna de recursos. Codex recupera la carga jugable de ese paquete en el motor más reciente y conserva el recorrido de M6 para regresión. M7 requiere una prueba en consola con la variante local. [Auditoría y contrato M7](M7.md) · [Codex](../prompts/CODEX.md) · [Antigravity](../prompts/ANTIGRAVITY.md)
+La variante de encuentro está en `local-assets/m7/encuentro-local/`. Carga el tramo y atlas de carrera de M3, el enemigo de prueba y el destello de ataque. Se conserva como referencia para comprobar la carga con un atlas parcial. [Auditoría y resultado de M7](M7.md#prueba-en-new-nintendo-3ds)
+
+## M8 · Próxima entrega integrada
+
+Ambos agentes pueden empezar desde su entrega M7 usando el ejemplo de `zone.txt`. Antigravity prepara el recorrido, los atlas, el empaquetador interno y el piloto de Graphify. Codex implementa el lector de zona, el estado compartido entre salas, HUD, pausa e inventario. Cuando los dos informes estén listos, esta sesión u otra de coordinación puede ensamblar `artifacts/m8/cvstodia-m8-sd.zip` siguiendo la lista de aceptación. [Contrato M8](M8.md) · [Codex](../prompts/CODEX.md) · [Antigravity](../prompts/ANTIGRAVITY.md)
 
 ## Ramas y entregas
 
-- `project/` aloja `main`. `codex-workspace/` aloja `engine` (Codex) y `antigravity-workspace/` aloja `research` (Antigravity). Los dos commits de M6 siguen en sus ramas de origen. Para M7, cada agente consulta los encargos en `project/` y conserva como base la entrega M6 de su rama hasta la integración coordinada.
+- `project/` aloja `main`. `codex-workspace/` aloja `engine` (Codex) y `antigravity-workspace/` aloja `research` (Antigravity). Las entregas M7 están en `engine` (`7334204`) y `research` (`cb0838b`). Para M8 cada agente consulta el contrato y los encargos en `project/` y trabaja sobre la entrega de su rama. Al preparar el ZIP se verifican las revisiones y los hashes entregados por ambos.
 - Codex lleva el motor C, la plataforma 3DS y las pruebas de host. Antigravity lleva conversores, arte de prueba y manifiestos. Los agentes pueden avanzar en paralelo con datos sintéticos y entregan ruta, hash, pruebas y commit local para que el coordinador integre.
 - M4 se integró en `af7c90c`. La corrección del HUD (`365af54`) se integró en `3039bb6` y el empaquetador M5 (`12f46ff`) en `ec41ef7`. Al cerrar la prueba de M5, los tres worktrees estaban limpios y `engine` y `research` eran ancestros de `main`.
 - Guardar los recursos del juego, sus derivados, capturas y paquetes privados en `local-assets/`. Los ejecutables de prueba y los paquetes con arte del proyecto quedan en `artifacts/`. La publicación contendrá el código propio. El usuario final aportará su copia del juego y la herramienta destinada a preparar sus recursos se entregará al final del proyecto.

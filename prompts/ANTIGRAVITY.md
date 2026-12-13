@@ -1,4 +1,13 @@
-# Encargo de Antigravity · M7
+# Encargo de Antigravity · M8
+
+Trabaja en `antigravity-workspace`, rama `research`, a partir de `cb0838b`. Lee el [contrato M8](../docs/M8.md) en `project/`. La prioridad es entregar material jugable que amplíe la cobertura del atlas y de la zona. El convertidor parcial de M7 y el inventario previo sirven de base.
+
+1. **Primer cruce.** Emite el fixture de `zone.txt` y su árbol de directorios. Valida IDs, apariciones, apoyos, puertas, destinos y ruta de la llave. Pasa al coordinador una ruta de fixture reproducible y el commit para que Codex pueda probar el lector mientras preparas el material definitivo.
+2. **Datos y material jugable.** Entrega tres salas de diseño propio, con arte, geometría y cámaras válidas, y dos atlas con la cobertura del contrato. Prioriza la animación de ataque del jugador y el aviso/impacto del enemigo. Entrega los archivos de imagen, los manifiestos de cuadros/pivotes/tiempos y los pares CVAN/T3X. Si faltan entradas aportadas, registra cuáles y prepara material propio distinto para completar el recorrido. Verifica la cobertura por pose, la lectura del impacto y el montaje con las herramientas internas. Conserva los datos privados de compatibilidad en `local-assets/`.
+3. **Paquete de investigación.** Deja los datos listos para copiar junto al ejecutable en `artifacts/m8/research/data/`. Prueba dos ensamblados con las mismas entradas y coteja los hashes. En `docs/research/M8_DATA.md` anota ruta, SHA-256, commit local, comandos, procedencia, métricas, muestra por sala y cualquier faltante. El coordinador integra solo el árbol verificado.
+4. **Graphify.** Eres responsable del piloto y de actualizarlo cuando se integren nuevos commits. Usa la [selección de código versionado y las tres consultas de prueba](../docs/M8.md#graphify--piloto-a-cargo-de-antigravity). Guarda el grafo y el informe fuera de Git. Comparte qué revisiones indexaste, dónde consultar el resultado y qué consultas resultaron útiles. Continúa con el paquete de datos aunque el piloto quede pendiente.
+
+## Encargo de M7 · Archivo
 
 Trabaja en `antigravity-workspace`, rama `research`, desde la entrega M6 `843c373`. Consulta la documentación de coordinación en `project/`. El punto de cruce es [el paquete local de M3](../docs/M7.md#inventario-comprobado).
 

@@ -54,6 +54,14 @@ La prueba física cubrió el arranque, el render sintético y la salida.
 - [x] Inventariar y comprobar el paquete jugable de M3 y registrar dónde se interrumpió su integración.
 - [x] Recuperar la prueba del tramo M3 en el motor posterior a M6. Se cargan las cinco páginas de sala, las colisiones de la muestra, el clip de carrera y el cuadro de reserva.
 - [x] Preparar el encuentro local con combate y conservar el sprite del jugador durante el ataque provisional. [Paquete y faltantes de M7](M7.md#variante-de-encuentro-local)
-- [ ] Incorporar las imágenes y los manifiestos del ataque y del enemigo. Completar las demás poses de movimiento y comprobar la variante en New Nintendo 3DS.
+- [x] Completar el encuentro con el destello y el sprite de reserva en New Nintendo 3DS. El HUD de la foto registra 59,0 FPS medios y 33,49 ms de máximo. [Prueba física](M7.md#prueba-en-new-nintendo-3ds)
+- [ ] Completar los atlas animados de jugador y enemigo en la siguiente entrega.
+
+## M8 · Tres salas, combate animado e inventario
+
+- [x] Definir el contrato y dejar los encargos separados para motor, datos y el piloto de Graphify.
+- [ ] Probar el recorrido con puertas y estado de sesión cargados desde los datos de una zona.
+- [ ] Integrar tres salas propias, dos atlas, HUD, pausa y dos ítems con funciones distintas.
+- [ ] Preparar un solo ZIP y verificarlo en Azahar y después en New Nintendo 3DS. [Contrato, entregas y aceptación](M8.md)
 
 Las herramientas Windows extraídas están en `E:\Proyectos\3ds-ports\Herramientas`. Se identificaron AssetRipper 2.0.0, ILSpy 11.3.0.10298 y el núcleo Azahar libretro para Windows. El núcleo requiere un frontend compatible y queda disponible para diagnóstico.
