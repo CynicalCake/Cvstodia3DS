@@ -148,6 +148,21 @@ Player movement_spawn(const CvcoRoom *room, MovementMode mode)
     return player;
 }
 
+bool movement_supported(const CvcoRoom *room, double x, double y, double tolerance)
+{
+    const Player feet = {.x = x, .y = y - tolerance, .mode = MOVEMENT_PC};
+    double floor;
+    if (!choose_support(room, &feet, x, y + tolerance, &floor))
+        return false;
+    for (uint32_t i = 0; i < room->count; ++i) {
+        const CvcoShape *shape = &room->shapes[i];
+        if (shape->type == CVCO_SOLID && overlaps_x(shape, x) &&
+            floor > shape->y0 + contact_epsilon && floor - body_height(&feet) < shape->y1)
+            return false;
+    }
+    return true;
+}
+
 static double clamp_speed(double speed, double limit)
 {
     return fmax(-limit, fmin(speed, limit));

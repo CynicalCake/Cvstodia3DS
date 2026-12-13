@@ -24,6 +24,7 @@ typedef struct {
 } Player;
 
 Player movement_spawn(const CvcoRoom *room, MovementMode mode);
+bool movement_supported(const CvcoRoom *room, double x, double y, double tolerance);
 void movement_step(const CvcoRoom *room, Player *player, MovementInput input);
 CvlyPoint movement_camera(const CvlyRoom *visual, const Player *player);
 
