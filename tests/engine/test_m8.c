@@ -299,6 +299,23 @@ int main(int argc, char **argv)
     m8_menu(&run, (M8Buttons){.start = true});
     m8_menu(&run, (M8Buttons){.up = true});
     assert(m8_menu(&run, (M8Buttons){.choose = true}) == M8_LEAVE_GAME);
+
+    /* Exercise the defeat and reset path with one HP at the start of a counterattack. */
+    m8_menu(&run, (M8Buttons){.start = true});
+    walk(&run, &fixture, threshold(start_exit));
+    assert(m8_cross(&run, load, &fixture));
+    walk(&run, &fixture, enemy_x - 31);
+    run.combat.player_hp = 1;
+    m8_step(&run, &fixture.collision, (MovementInput){0}, true);
+    idle(&run, &fixture, 50);
+    assert(!run.combat.player_hp && m8_player_animation(&run).pose == CVAN_DOWN && !m8_near_door(&run));
+    m8_menu(&run, (M8Buttons){.start = true});
+    m8_menu(&run, (M8Buttons){.down = true});
+    m8_menu(&run, (M8Buttons){.down = true});
+    assert(m8_menu(&run, (M8Buttons){.choose = true}) == M8_RESET_SESSION);
+    assert(load(&fixture, zone.start));
+    m8_reset(&run, &fixture.collision);
+    assert(run.combat.player_hp == 5 && run.enemy_hp[0] == 3 && m8_item_visible(&run, 0));
     assert(fclose(route) == 0 && fclose(attacks) == 0);
     cvan_free(&player);
     cvan_free(&enemy);

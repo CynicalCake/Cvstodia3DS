@@ -4,6 +4,7 @@
 #include <math.h>
 #include <stdlib.h>
 
+#include "actor_atlas.h"
 #include "asset_path.h"
 #include "cvan.h"
 #include "cvsm.h"
@@ -49,11 +50,6 @@ typedef struct {
     RoomPage *pages;
     size_t texture_bytes;
 } SceneRoom;
-
-typedef struct {
-    CvanAtlas animation;
-    RoomPage page;
-} ActorAtlas;
 
 typedef struct {
     SceneRoom room;
@@ -255,51 +251,12 @@ static const char *load_sprite(Scene *scene, const char *launch_path, size_t *te
 static const char *load_atlas(ActorAtlas *atlas, const char *launch_path, const char *descriptor, const char *texture,
                               unsigned required_poses, bool optional, size_t *texture_bytes)
 {
-    char path[PATH_MAX + 1];
-    if (!data_path(path, sizeof(path), launch_path, descriptor))
-        return "Ruta de CVAN demasiado larga.";
-    FILE *file = fopen(path, "rb");
-    if (!file && optional && errno == ENOENT)
-        return NULL;
-    if (!file) {
-        const int error = errno;
-        puts(descriptor);
-        return strerror(error);
-    }
-    const bool loaded = cvan_read(file, &atlas->animation);
-    fclose(file);
-    if (!loaded) {
-        puts(descriptor);
-        return "Descriptor CVAN v1 invalido.";
-    }
-    for (unsigned i = 0; i < CVAN_CLIP_COUNT; ++i) {
-        if ((required_poses & (1u << i)) && !atlas->animation.clips[i].count) {
-            puts(descriptor);
-            return "Faltan poses requeridas en CVAN.";
-        }
-    }
-
-    if (!data_path(path, sizeof(path), launch_path, texture))
-        return "Ruta de atlas T3X demasiado larga.";
-    for (uint16_t i = 0; i < atlas->animation.count; ++i) {
-        const size_t required = (size_t)atlas->animation.frames[i].subtexture + 1;
-        if (required > atlas->page.required_images)
-            atlas->page.required_images = required;
-    }
-    const char *error = room_view_load_page(path, &atlas->page, texture_bytes);
-    if (error) {
-        printf("%s\n", path);
-        return error;
-    }
-    for (uint16_t i = 0; i < atlas->animation.count; ++i) {
-        const CvanFrame *frame = &atlas->animation.frames[i];
-        const C2D_Image image = C2D_SpriteSheetGetImage(atlas->page.sheet, frame->subtexture);
-        if (image.subtex->width != frame->width || image.subtex->height != frame->height) {
-            printf("%s\n", texture);
-            return "Las dimensiones T3X no coinciden con CVAN.";
-        }
-    }
-    return NULL;
+    const char *file;
+    const char *error = actor_atlas_load(atlas, launch_path, fallback_directory, descriptor, texture,
+                                         required_poses, optional, texture_bytes, &file);
+    if (error)
+        puts(file);
+    return error;
 }
 
 #ifdef CVSTODIA_M7_DEMO
@@ -837,13 +794,6 @@ static const char *play_scene(C3D_RenderTarget *top, const Scene *scene)
     return NULL;
 }
 
-static void free_atlas(ActorAtlas *atlas)
-{
-    if (atlas->page.sheet)
-        C2D_SpriteSheetFree(atlas->page.sheet);
-    cvan_free(&atlas->animation);
-}
-
 static const char *run_scene(Scene *scene, const char *launch_path)
 {
     const u64 start = svcGetSystemTick();
@@ -947,9 +897,9 @@ static const char *run_scene(Scene *scene, const char *launch_path)
     }
     if (scene->sprite.sheet)
         C2D_SpriteSheetFree(scene->sprite.sheet);
-    free_atlas(&scene->player);
+    actor_atlas_free(&scene->player);
 #ifdef CVSTODIA_M7_DEMO
-    free_atlas(&scene->enemy);
+    actor_atlas_free(&scene->enemy);
 #endif
     free_room(&scene->room);
     C2D_Fini();
