@@ -52,7 +52,8 @@ La prueba física cubrió el arranque, el render sintético y la salida.
 ## M7 · Retomar el recorrido con datos locales
 
 - [x] Inventariar y comprobar el paquete jugable de M3 y registrar dónde se interrumpió su integración.
-- [ ] Recuperar la prueba del paquete de M3 en el motor posterior a M6.
-- [ ] Validar en el recorrido local las animaciones importadas y el combate. [Auditoría y entregas de M7](M7.md)
+- [x] Recuperar la prueba del tramo M3 en el motor posterior a M6. Se cargan las cinco páginas de sala, las colisiones de la muestra, el clip de carrera y el cuadro de reserva.
+- [x] Preparar el encuentro local con combate y conservar el sprite del jugador durante el ataque provisional. [Paquete y faltantes de M7](M7.md#variante-de-encuentro-local)
+- [ ] Incorporar las imágenes y los manifiestos del ataque y del enemigo. Completar las demás poses de movimiento y comprobar la variante en New Nintendo 3DS.
 
 Las herramientas Windows extraídas están en `E:\Proyectos\3ds-ports\Herramientas`. Se identificaron AssetRipper 2.0.0, ILSpy 11.3.0.10298 y el núcleo Azahar libretro para Windows. El núcleo requiere un frontend compatible y queda disponible para diagnóstico.
