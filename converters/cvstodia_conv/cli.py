@@ -11,10 +11,11 @@ from pathlib import Path
 from .formats import convert_room_manifest, convert_sprite_manifest, read_cvrm, read_cvsp
 from .m1_sprite import convert_m1_sprite, generate_synthetic_m1_fixture, read_cvsm
 from .m2_room import convert_m2_room, generate_synthetic_m2_fixture, read_cvly
+from .m3_collision import convert_m3_collision, generate_synthetic_m3_fixture, read_cvco
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Cvstodia3DS asset converter (M0 CVSP/CVRM + M1 CVSM + M2 CVLY/T3X)")
+    parser = argparse.ArgumentParser(description="Cvstodia3DS asset converter (M0 CVSP/CVRM + M1 CVSM + M2 CVLY/T3X + M3 CVCO)")
     sub = parser.add_subparsers(dest="cmd", required=True)
 
     sp = sub.add_parser("sprite", help="Convert sprite manifest JSON + PNGs to .cvsp")
@@ -44,7 +45,15 @@ def main(argv: list[str] | None = None) -> int:
     m2s.add_argument("--fixture-dir", type=Path, default=None, help="Optional directory to keep source PNGs + manifest.json")
     m2s.add_argument("--wsl-distro", default="Ubuntu", help="WSL distro providing tex3ds (default: Ubuntu)")
 
-    ins = sub.add_parser("inspect", help="Inspect a .cvsp, .cvrm, .cvsm, or .cvly binary file")
+    m3 = sub.add_parser("m3-collision", help="Convert an M3 collision manifest JSON to room.cvco")
+    m3.add_argument("manifest", type=Path, help="Input collision manifest JSON")
+    m3.add_argument("output", type=Path, help="Output room.cvco path")
+
+    m3s = sub.add_parser("m3-synthetic", help="Generate the shared M3 synthetic room.cvco fixture")
+    m3s.add_argument("output_dir", type=Path, help="Output directory where room.cvco (and manifest.json) are written")
+    m3s.add_argument("--no-manifest", action="store_true", help="Do not write manifest.json alongside room.cvco")
+
+    ins = sub.add_parser("inspect", help="Inspect a .cvsp, .cvrm, .cvsm, .cvly, or .cvco binary file")
     ins.add_argument("file", type=Path)
 
     args = parser.parse_args(argv)
@@ -78,6 +87,14 @@ def main(argv: list[str] | None = None) -> int:
                 res = convert_m2_room(manifest_p, args.output_dir, wsl_distro=args.wsl_distro)
         print(json.dumps(res, indent=2))
         return 0
+    if args.cmd == "m3-collision":
+        res = convert_m3_collision(args.manifest, out_path=args.output)
+        print(json.dumps(res, indent=2))
+        return 0
+    if args.cmd == "m3-synthetic":
+        res = generate_synthetic_m3_fixture(args.output_dir, write_manifest=not args.no_manifest)
+        print(json.dumps(res, indent=2))
+        return 0
     if args.cmd == "inspect":
         raw = args.file.read_bytes()
         magic = raw[:4]
@@ -98,6 +115,10 @@ def main(argv: list[str] | None = None) -> int:
                 info["pieces_sample_head"] = info["pieces"][:5]
                 info["pieces_sample_tail"] = info["pieces"][-5:]
                 del info["pieces"]
+        elif magic == b"CVCO":
+            info = read_cvco(raw)
+            info["size_bytes"] = len(raw)
+            info["sha256"] = hashlib.sha256(raw).hexdigest().upper()
         else:
             raise ValueError(f"Unknown binary magic: {magic!r}")
         print(json.dumps(info, indent=2))
