@@ -1,5 +1,7 @@
 # Cvstodia3DS
 
-Proyecto experimental de port homebrew no oficial de Blasphemous (2019) para New Nintendo 3DS. No afiliado a los titulares del juego. Se validaron en hardware un sprite original convertido localmente y el recorrido visual estático de la primera sala. El siguiente hito cubre movimiento, animación y colisiones.
+Investigación de un port nativo no oficial de Blasphemous (2019) para New Nintendo 3DS con referencia a la copia local del propietario.
 
-Consulta el [estado del proyecto](docs/STATUS.md), el [contrato y los encargos de M3](docs/M3.md) y las [instrucciones compartidas](AGENTS.md). Las exportaciones, texturas convertidas, paquetes para SD y capturas con arte original se guardan localmente fuera del repositorio. Las pruebas versionan código para generar sus fixtures sintéticos.
+Consulta el [estado vigente](docs/STATUS.md), el [contrato R1-001](docs/contracts/R1-001.md) y la [estructura del proyecto](docs/PROJECT_STRUCTURE.md). La evidencia de M2 y M3 y los experimentos previos están enlazados en [hitos históricos](docs/milestones/README.md).
+
+El build de diagnóstico M0 se ejecuta en WSL2 desde el worktree de coordinación. La compilación histórica usa devkitARM con libctru, Citro2D y Citro3D. Usa una ruta nueva dentro de `artifacts/builds/` para cada prueba. [Entorno de compilación](docs/engine/ENVIRONMENT.md)

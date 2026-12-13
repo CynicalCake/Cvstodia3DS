@@ -1,51 +1,22 @@
-# Estado de Cvstodia3DS al 13 de diciembre de 2026
+# Estado de Cvstodia3DS
 
-## M0 completado
+El proyecto está en preparación técnica. El bloqueo de reproducción se limita a R1-001.
 
-- [x] Toolchain ARM validado en la distribución WSL2 `Cvstodia-M0`. Ubuntu 24.04.5 y glibc 2.39 permiten ejecutar GCC 16.1.0 de devkitARM r68. El VHDX reside en E:. Véase [Entorno M0](engine/ENVIRONMENT.md).
-- [x] Build sintético reproducible. `artifacts/engine/cvstodia-m0.3dsx` tiene 172 512 bytes y SHA-256 `79c1017641818a6212ca03920b5fabc7aa81a7badd15df8968530109d50435f7`. El verificador comprobó el ELF ARM32, el SMDH incrustado y la ausencia de RomFS.
-- [x] Prueba en una New Nintendo 3DS física confirmada por el responsable del proyecto el 12 de diciembre de 2026. Arrancó desde Homebrew Launcher, mostró el modelo y ambas pantallas, hubo movimiento y START regresó al launcher. La foto de la prueba se conserva fuera del repositorio.
-- [x] Investigación de la build Steam `20206233` y de HK3DS en el commit `2425ca1c789df591b65e468b56dc8c8b1b96cd5d`. Los fixtures sintéticos CVSP y CVRM se reprodujeron byte por byte. Véanse las entregas de [motor](engine/HANDOFF.md) e [investigación](research/HANDOFF.md).
-- [x] Trabajo de `engine` y `research` integrado con su historial. Se acordó el [contrato de M1](M1.md).
+## Trabajo activo
 
-La prueba física cubrió el arranque, el render sintético y la salida.
+| Tarea | Estado | Responsable |
+| --- | --- | --- |
+| R0 · Auditoría y reinicio de control | ACCEPTED | Orquestador |
+| R1-001-E · Lectores, entorno y mediciones | READY_FOR_WORK | Codex |
+| R1-001-R · Evidencia M2/M3 y formatos existentes | READY_FOR_WORK | Antigravity |
+| R1-001 · Primera sala real | BLOCKED en reproducción e integración | Orquestador |
 
-## M1 completado
+Fuente oficial de contratos y reglas: `main`. El [contrato de R1](contracts/R1-001.md) contiene los encargos activos y el bloqueo. D17Z01S01 es candidata. El manifiesto instalado confirma Steam AppID `774361`, BuildID `20206233`. Queda sin corroborar el orden de inicio de una partida nueva sin mods.
 
-- [x] El visor cargó el fixture sintético en hardware. El responsable del proyecto confirmó A para alternar la cruz y START para regresar al launcher.
-- [x] La conversión de un frame del Penitente de Steam `20206233` produjo el descriptor CVSM y la textura RGBA8 que acepta el lector del motor. Véase la [conversión de M1](research/M1_SPRITE_CONVERSION.md).
-- [x] El Penitente se vio en la New Nintendo 3DS física el 12 de diciembre de 2026. La foto muestra la carga junto a `boot.3dsx` desde `sdmc:/3ds/cvstodia-m1-prueba/`, frame `60 × 66`, recorte `56 × 62`, pivote `(39.06, 63.90)` y PPU `32`. Véase la [evidencia de hardware de M1](engine/M1.md#resultado-en-hardware).
-- [x] Las ramas de motor y conversión se integraron con sus historiales.
+## Evidencia que se conserva
 
-## M2 completado
+- M0 documenta arranque físico. Cvstodia-M0 recompiló la misma build durante el reinicio. Véase la [verificación de R0](milestones/R0.md).
+- M2 documenta render estático de la candidata en consola. M3 documenta un tramo parcial, con un clip de carrera y una muestra de colisiones. Las trazas derivadas de modelos conservan su procedencia y alcance. Véase el [índice de evidencias](milestones/README.md).
+- M4–M8 quedan como antecedentes. M8 tiene evidencia histórica de builds y Azahar, con hardware y medición directa en PC pendientes. Ninguno habilita una nueva publicación de R1.
 
-- [x] El visor cargó el paquete sintético compartido en New 3DS física. El responsable del proyecto confirmó desplazamiento de cámara y parallax.
-- [x] La franja real de `D17Z01S01` se recorrió en New 3DS física el 12 de diciembre de 2026. La foto registra 59,8 FPS, media de 16,71 ms, máximo de 18,48 ms, pico de 141 piezas dibujadas, 16 MiB de texturas y 2,83 s de carga. Véase el [registro de hardware de M2](engine/M2.md#resultados-en-hardware).
-- [x] Ampliar el paquete local al recorrido visual completo y validar sus límites, cobertura y coste en host y Azahar.
-- [x] El paquete estático completo se recorrió en la New 3DS física. La foto registra 59,8 FPS, media de 16,73 ms, máximo de 26,53 ms, pico de 159 piezas dibujadas, 18 MiB de texturas y 3,16 s de carga. Véase el [registro del paquete completo](engine/M2.md#medición-física-del-paquete-completo).
-
-## M3 · Cierre técnico
-
-- [x] Probar en host la simulación de movimiento y la geometría sintética compartida.
-- [x] Integrar nueve formas de colisión de la muestra real, el perfil de movimiento extraído de PC y el clip de carrera de 14 cuadros.
-- [x] El responsable del proyecto probó el control, la vista de colisiones y el reinicio en una New 3DS física. La foto registra 59,8 FPS medios y 31,29 ms de máximo por frame. Véase la [primera prueba en hardware](engine/M3.md#primera-prueba-en-hardware).
-- [x] Validar las cinco poses con el paquete sintético de 19 cuadros en New Nintendo 3DS física. El responsable confirmó controles, cambios de pose, colisiones y plataformas. La foto muestra 59,8 FPS medios y un máximo de 16,99 ms. [Prueba de las cinco poses](engine/M3.md#prueba-de-las-cinco-poses-en-hardware)
-- [x] Comparar la traza `MOVEMENT_PC` con el modelo a 60 Hz y documentar la diferencia del dash. Quedan abiertos el contraste con mediciones directas en PC y el arte final. [Traza por paso](engine/M3.md#traza-por-paso-del-perfil-pc)
-
-## M4 · Cerrado en consola
-
-- [x] La demo de combate con arte propio cargó en New 3DS física. El responsable confirmó movimiento, colisiones, reposo, daño y derrota del blanco. El HUD registró 59,8 FPS. [Resultado en hardware](engine/M4.md#resultado-en-new-nintendo-3ds)
-- [x] Acierto, fallo, daño único y restauración con SELECT verificados en host o Azahar. El HUD corregido quedó legible en la segunda prueba física y el responsable confirmó daño al jugador. SELECT y START se incluyen en la siguiente pasada de hardware.
-
-## M5 · Cerrado en consola
-
-- [x] Integrar el empaquetador, la variante de 47 cuadros y el binario con HUD corregido. [Paquete integrado](M5.md#paquete-integrado)
-- [x] La variante de 47 cuadros cargó en New Nintendo 3DS física. Se confirmó daño en ambos sentidos, derrota del blanco, reinicio con **SELECT** y regreso al lanzador con **START**. El HUD registró 59,8 FPS de media y un máximo de 17,12 ms por cuadro. [Resultado en consola](M5.md#resultado-en-new-nintendo-3ds)
-
-## M6 · Alcance definido, implementación pendiente
-
-- [ ] Implementar patrulla, persecución y ataque anunciado en el claustro. La derrota del centinela abre la puerta al vestíbulo.
-- [ ] Empaquetar las dos salas y verificar en host y Azahar la ida, la vuelta, el estado de la sesión y el reinicio.
-- [ ] Validar el recorrido completo en una New Nintendo 3DS física. [Contrato y prueba de aceptación](M6.md) · [Encargos](ORCHESTRATION.md#m6--del-claustro-al-vestíbulo)
-
-Las herramientas Windows extraídas están en `E:\Proyectos\3ds-ports\Herramientas`. Se identificaron AssetRipper 2.0.0, ILSpy 11.3.0.10298 y el núcleo Azahar libretro para Windows. El núcleo requiere un frontend compatible y queda disponible para diagnóstico.
+El estado de REA vive en [su informe de instalación](research/REA.md). El contrato vigente, la documentación de [estructura](PROJECT_STRUCTURE.md) y la [hoja de ruta](ROADMAP.md) rigen las nuevas entregas.
