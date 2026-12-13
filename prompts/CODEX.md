@@ -1,6 +1,6 @@
 # Prompt inicial — Codex (M0)
 
-M3 tiene cierre técnico. Para el trabajo vigente, lee [el encargo de Codex para M4](../docs/M4.md#encargos-en-paralelo). El prompt de abajo es el registro de M0.
+M4 pasó la prueba de combate en consola. Para el trabajo vigente, lee [el encargo breve de Codex para M5](../docs/M5.md#codex-engine). El prompt de abajo es el registro de M0.
 
 Trabaja únicamente en `codex-workspace`, rama `engine`. Lee AGENTS.md y docs/STATUS.md. Estás encargado de infraestructura y motor nativo de Cvstodia3DS. Antigravity investiga el juego y los conversores en paralelo.
 
