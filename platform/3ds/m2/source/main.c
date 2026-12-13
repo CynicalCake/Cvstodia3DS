@@ -6,11 +6,9 @@
 #include <stdlib.h>
 
 #include "asset_path.h"
-#include "cvly.h"
+#include "room_view.h"
 
 enum {
-    SCREEN_HEIGHT = 240,
-    MAX_FRAME_IMAGES = (UINT16_MAX + 1) / 4,
     PAD_DEAD_ZONE = 12,
     PAD_FULL = 156,
     CAMERA_SPEED = 320
@@ -18,97 +16,9 @@ enum {
 static const char fallback_directory[] = "sdmc:/3ds/cvstodia-m2/";
 
 typedef struct {
-    C2D_SpriteSheet sheet;
-    size_t required_images;
-} RoomPage;
-
-typedef struct {
     u64 total_ticks, worst_ticks;
     u32 intervals, peak_pieces;
 } FrameStats;
-
-static const char *room_error(CvlyResult result)
-{
-    static const char *const messages[] = {
-        [CVLY_IO] = "Error de lectura.",
-        [CVLY_SIZE] = "Tamano incorrecto.",
-        [CVLY_HEADER] = "Cabecera CVLY v1 invalida.",
-        [CVLY_CAMERA] = "Camara o limites invalidos.",
-        [CVLY_MEMORY] = "Memoria insuficiente para CVLY.",
-        [CVLY_LAYER] = "Capa o rango de piezas invalido.",
-        [CVLY_PIECE] = "Posicion o indice de pagina invalido."
-    };
-    return messages[result];
-}
-
-static const char *load_page(const char *path, RoomPage *page, size_t *texture_bytes)
-{
-    FILE *file = fopen(path, "rb");
-    if (!file)
-        return strerror(errno);
-    setvbuf(file, NULL, _IOFBF, 64 * 1024);
-
-    /* Check the T3X header before handing it to the SDK decompressor. */
-    u8 header[5];
-    const char *error = "Cabecera T3X incompleta.";
-    if (fread(header, 1, sizeof(header), file) == sizeof(header)) {
-        const u8 width_log2 = header[2] & 7;
-        const u8 height_log2 = (header[2] >> 3) & 7;
-        const bool has_images = header[0] || header[1];
-        if (header[3] != GPU_RGBA8 || (header[2] & 0xc0) || !has_images ||
-            header[4] > width_log2 || header[4] > height_log2) {
-            error = "Se requiere una hoja T3X 2D RGBA8 valida.";
-        } else if (fseek(file, 0, SEEK_SET) != 0) {
-            error = "Error de lectura.";
-        } else {
-            page->sheet = C2D_SpriteSheetLoadFromHandle(file);
-            error = page->sheet ? NULL : "Hoja T3X ilegible o sin memoria.";
-        }
-    }
-    fclose(file);
-    if (error)
-        return error;
-
-    const size_t count = C2D_SpriteSheetCount(page->sheet);
-    if (count < page->required_images)
-        return "Indice de subtextura fuera de rango.";
-    for (size_t i = 0; i < count; ++i) {
-        const Tex3DS_SubTexture *subtex = C2D_SpriteSheetGetImage(page->sheet, i).subtex;
-        if (!subtex->width || !subtex->height)
-            return "Subtextura con dimensiones nulas.";
-    }
-    C3D_Tex *tex = C2D_SpriteSheetGetImage(page->sheet, 0).tex;
-    C3D_TexSetFilter(tex, GPU_NEAREST, GPU_NEAREST);
-    *texture_bytes += C3D_TexCalcTotalSize(tex->size, tex->maxLevel);
-    return NULL;
-}
-
-static const char *load_pages(const CvlyRoom *room, RoomPage *pages, const char *launch_path,
-                              size_t *texture_bytes)
-{
-    for (uint32_t i = 0; i < room->piece_count; ++i) {
-        const CvlyPiece *piece = &room->pieces[i];
-        const size_t required = (size_t)piece->subtexture + 1;
-        if (required > pages[piece->page].required_images)
-            pages[piece->page].required_images = required;
-    }
-
-    for (unsigned i = 0; i < room->page_count; ++i) {
-        char filename[sizeof("page-65535.t3x")];
-        char path[PATH_MAX + 1];
-        snprintf(filename, sizeof(filename), "page-%u.t3x", i);
-        if (!asset_path(path, sizeof(path), launch_path, fallback_directory, filename)) {
-            printf("Archivo %s\n", filename);
-            return "Ruta de pagina demasiado larga.";
-        }
-        const char *error = load_page(path, &pages[i], texture_bytes);
-        if (error) {
-            printf("Archivo\n%s\n", path);
-            return error;
-        }
-    }
-    return NULL;
-}
 
 static float pad_axis(int axis)
 {
@@ -122,18 +32,8 @@ static float pad_axis(int axis)
 static bool draw_room(const CvlyRoom *room, const RoomPage *pages, CvlyPoint camera, u32 *drawn)
 {
     for (unsigned i = 0; i < room->layer_count; ++i) {
-        const CvlyLayer *layer = &room->layers[i];
-        const CvlyProjection projection = cvly_projection(room, layer, camera);
-        for (uint32_t j = 0; j < layer->piece_count; ++j) {
-            const CvlyPiece *piece = &room->pieces[layer->first_piece + j];
-            const C2D_Image image = C2D_SpriteSheetGetImage(pages[piece->page].sheet, piece->subtexture);
-            CvlyPoint screen;
-            if (!cvly_project(&projection, piece->position, image.subtex->width, image.subtex->height, &screen))
-                continue;
-            if (!C2D_DrawImageAt(image, screen.x, screen.y, 0.5f, NULL, CVLY_VIEW_SCALE, CVLY_VIEW_SCALE))
-                return false;
-            ++*drawn;
-        }
+        if (!room_view_draw_layer(room, &room->layers[i], pages, camera, drawn))
+            return false;
     }
     return true;
 }
@@ -180,13 +80,8 @@ static const char *display_room(C3D_RenderTarget *top, const CvlyRoom *room, con
         camera.y -= pad_axis(pad.dy) * CAMERA_SPEED * dt;
         camera = cvly_clamp_camera(room, camera);
 
-        if (!C3D_FrameBegin(C3D_FRAME_SYNCDRAW))
+        if (!room_view_begin(top))
             continue;
-        C2D_TargetClear(top, C2D_Color32(0, 0, 0, 255));
-        C2D_SceneBegin(top);
-        /* The screen framebuffer's horizontal axis is the reversed display Y axis. */
-        C3D_SetScissor(GPU_SCISSOR_NORMAL, SCREEN_HEIGHT - CVLY_VIEW_TOP - CVLY_VIEW_HEIGHT, 0,
-                       SCREEN_HEIGHT - CVLY_VIEW_TOP, CVLY_VIEW_WIDTH);
         u32 drawn = 0;
         const bool complete = draw_room(room, pages, camera, &drawn);
         C3D_FrameEnd(0);
@@ -214,18 +109,12 @@ static const char *display_room(C3D_RenderTarget *top, const CvlyRoom *room, con
 
 static const char *view_room(const CvlyRoom *room, const char *launch_path, double descriptor_ms)
 {
-    const size_t max_images = room->piece_count < MAX_FRAME_IMAGES ? room->piece_count : MAX_FRAME_IMAGES;
-    /* Allow a texture switch and an indexed draw per image, plus setup commands. */
-    if (!C3D_Init(C3D_DEFAULT_CMDBUF_SIZE + 160 * max_images))
-        return "No se pudo iniciar Citro3D.";
-    if (!C2D_Init(max_images)) {
-        C3D_Fini();
-        return "No se pudo iniciar Citro2D.";
-    }
-    C2D_Prepare();
-    C3D_DepthTest(false, GPU_ALWAYS, GPU_WRITE_COLOR);
+    const size_t max_images = room->piece_count < ROOM_VIEW_MAX_IMAGES ? room->piece_count : ROOM_VIEW_MAX_IMAGES;
+    const char *error = room_view_init(max_images);
+    if (error)
+        return error;
 
-    const char *error = "No se pudo preparar la pantalla.";
+    error = "No se pudo preparar la pantalla.";
     C3D_RenderTarget *top = C2D_CreateScreenTarget(GFX_TOP, GFX_LEFT);
     RoomPage *pages = NULL;
     if (top) {
@@ -234,7 +123,7 @@ static const char *view_room(const CvlyRoom *room, const char *launch_path, doub
         error = "Memoria insuficiente para las paginas.";
         if (pages) {
             size_t texture_bytes = 0;
-            error = load_pages(room, pages, launch_path, &texture_bytes);
+            error = room_view_load_pages(room, pages, launch_path, fallback_directory, &texture_bytes);
             if (!error) {
                 const double pages_ms = (svcGetSystemTick() - start) / CPU_TICKS_PER_MSEC;
                 printf("\nCarga %.2f ms\n", descriptor_ms + pages_ms);
@@ -250,13 +139,7 @@ static const char *view_room(const CvlyRoom *room, const char *launch_path, doub
         }
         C3D_RenderTargetDelete(top);
     }
-    if (pages) {
-        for (unsigned i = 0; i < room->page_count; ++i) {
-            if (pages[i].sheet)
-                C2D_SpriteSheetFree(pages[i].sheet);
-        }
-        free(pages);
-    }
+    room_view_free_pages(pages, room->page_count);
     C2D_Fini();
     C3D_Fini();
     return error;
@@ -277,7 +160,7 @@ static const char *run_room(const char *launch_path)
     const CvlyResult result = cvly_read(file, &room);
     fclose(file);
     if (result != CVLY_OK)
-        return room_error(result);
+        return room_view_error(result);
     const double descriptor_ms = (svcGetSystemTick() - start) / CPU_TICKS_PER_MSEC;
     const char *error = view_room(&room, launch_path, descriptor_ms);
     cvly_free(&room);
