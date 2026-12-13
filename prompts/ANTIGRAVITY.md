@@ -1,4 +1,12 @@
-# Encargo de Antigravity · M6
+# Encargo de Antigravity · M7
+
+Trabaja en `antigravity-workspace`, rama `research`, desde la entrega M6 `843c373`. Consulta la documentación de coordinación en `project/`. El punto de cruce es [el paquete local de M3](../docs/M7.md#inventario-comprobado).
+
+1. **Retoma el inventario y la conversión interna.** Revisa primero `local-assets/m3/ready-for-sd/3ds/cvstodia-m3-real/`, `local-assets/m3/clip_run/` y los metadatos en `local-assets/m3/raw/`. Entrega al coordinador la ruta del paquete y una tabla para reposo, carrera, salto, caída, deslizamiento y ataque que indique qué tiene metadatos, imagen, manifiesto, atlas y prueba de lectura. Los archivos que falten quedan como pendientes explícitos.
+2. **Entrega insumos que el motor pueda cargar.** Reutiliza CVAN/T3X y los conversores genéricos existentes para manifiestos y hojas aportados localmente. Valida secuencia, tiempos, pivotes, cobertura de poses y atlas. Documenta qué requisitos de `m5-pack-sd` pertenecen al fixture de combate para que el recorrido local pueda empaquetarse con su propia geometría. Coordina el primer cruce con el atlas de carrera y la sala ya convertidos.
+3. **Deja el informe de recursos listo para integración.** Anota rutas, hashes, comandos, validación y faltantes en `docs/research/M7_LOCAL_DATA.md`. Guarda entradas comerciales, derivados y pruebas visuales en `local-assets/`. Mantén la herramienta para usuarios finales en el plan de cierre del proyecto.
+
+## Encargo de M6 · Archivo
 
 Trabaja en `antigravity-workspace`, rama `research`. Incorpora el `main` local con `git merge --ff-only main` y lee el [contrato M6](../docs/M6.md). La fuente reproducible de M5 está en `artifacts/m5-art/complete-src/pack_manifest.json`.
 

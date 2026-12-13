@@ -1,4 +1,12 @@
-# Encargo de Codex · M6
+# Encargo de Codex · M7
+
+Trabaja en `codex-workspace`, rama `engine`, desde la entrega M6 `ec72960`. Consulta la documentación de coordinación en `project/`. El primer objetivo es cargar el [paquete local de M3](../docs/M7.md#inventario-comprobado) con el motor actualizado.
+
+1. **Recupera el recorrido local.** Reutiliza los lectores existentes para un paquete de una sala con su colisión, arte, atlas parcial y cuadro de reserva. El HUD debe identificar el recurso cargado y cuándo se usa el cuadro estático. Comprueba carrera, espejo, salto, piso, rampas, cámara y reinicio. Incluye la lectura de las cinco páginas de M3 y el clip de 14 cuadros en la prueba local.
+2. **Conecta el combate.** Acordar con Antigravity cómo cargar el atlas del jugador y los recursos del enemigo de prueba sin depender de las 15 poses compartidas de M4. Toma del paquete los datos mínimos de ubicación del encuentro. Valida el ataque terrestre y la alineación entre animación, pies y cajas. Mantén la variante de M6 en las pruebas de regresión.
+3. **Entrega una build identificable y las pruebas.** Compila ARM y registra qué paquete, sala y atlas abriste. Anota carga, bytes de texturas, FPS, máximo por cuadro y poses disponibles en `docs/engine/M7.md`. Guarda en `local-assets/` cualquier ensamblado local que contenga recursos del juego. El coordinador coteja ambas entregas y el responsable del proyecto realiza la prueba física.
+
+## Encargo de M6 · Archivo
 
 Trabaja en `codex-workspace`, rama `engine`. Incorpora el `main` local con `git merge --ff-only main` y lee el [contrato M6](../docs/M6.md). La base es el ZIP de M5 validado en consola, en `artifacts/m5-art/combined-hud/cvstodia-m5-sd.zip`.
 
