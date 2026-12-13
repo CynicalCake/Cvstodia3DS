@@ -245,3 +245,55 @@ def test_cli_inspect_cvan(tmp_path: Path, capsys):
     assert out["magic"] == "CVAN"
     assert out["clip_count"] == CVAN_CLIP_COUNT
     assert out["frame_count"] == CVAN_CLIP_COUNT
+
+
+def test_complete_variant_all_poses_frames_and_determinism(tmp_path: Path):
+    src_dir = tmp_path / "complete_src"
+    gen = generate_m5_art_sources(src_dir, variant="complete")
+    assert gen["variant"] == "complete"
+    assert gen["pose_count"] == CVAN_CLIP_COUNT
+
+    expected_counts = {
+        "idle": 4,
+        "run": 6,
+        "jump": 3,
+        "fall": 3,
+        "dash": 4,
+        "windup": 2,
+        "active": 3,
+        "recovery": 3,
+        "down": 1,
+        "target_idle": 2,
+        "target_windup": 6,
+        "target_active": 3,
+        "target_recovery": 4,
+        "target_hit": 2,
+        "target_down": 1,
+    }
+    assert set(expected_counts.keys()) == set(CVAN_M4_POSES.keys())
+
+    validated = validate_m5_pack_manifest(src_dir / "pack_manifest.json")
+    for clip_info in validated["clips_ordered"]:
+        assert clip_info["manifest"]["frame_count"] == expected_counts[clip_info["pose"]]
+
+    fake_boot = tmp_path / "boot.3dsx"
+    fake_boot.write_bytes(b"3DSX" + b"\x01" * 60)
+
+    res_1 = pack_m5_sd(
+        src_dir / "pack_manifest.json",
+        tmp_path / "out1",
+        executable=fake_boot,
+        tex3ds_atlas_runner=_fake_tex3ds_runner,
+    )
+    res_2 = pack_m5_sd(
+        src_dir / "pack_manifest.json",
+        tmp_path / "out2",
+        executable=fake_boot,
+        tex3ds_atlas_runner=_fake_tex3ds_runner,
+    )
+    assert res_1["cvan"]["clips"] == 15
+    assert res_1["cvan"]["frames"] == sum(expected_counts.values())
+    assert res_1["zip_sha256"] == res_2["zip_sha256"]
+    for name in res_1["files"]:
+        assert res_1["files"][name]["sha256"] == res_2["files"][name]["sha256"]
+

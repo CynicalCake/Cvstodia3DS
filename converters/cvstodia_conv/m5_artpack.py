@@ -902,6 +902,219 @@ def _render_target_pose_minimal(pose: str) -> tuple[Image.Image, tuple[float, fl
     return im, (float(px), float(py))
 
 
+def _render_player_clip_complete(pose: str) -> tuple[list[int], list[tuple[Image.Image, tuple[float, float]]]]:
+    """Render multi-frame original animations for all 9 player M4 poses."""
+    w, h = 72, 52
+    px, py = 24, 48
+
+    def _new() -> tuple[Image.Image, ImageDraw.ImageDraw]:
+        im = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+        return im, ImageDraw.Draw(im)
+
+    if pose == "idle":
+        frames = []
+        for idx, bob in enumerate((0, 1, 2, 1)):
+            im, draw = _new()
+            _render_pilgrim_base(draw, px, py, bob=bob)
+            sway = (0, 1, 1, 0)[idx]
+            _draw_rect(draw, px - 11 - sway, py - 18 + bob, px - 7, py - 5, (124, 28, 38, 255))
+            _draw_rect(draw, px + 5, py - 15 + bob, px + 11, py - 12 + bob, (206, 162, 80, 255))
+            _draw_rect(draw, px - 10, py - 13 + bob, px + 6, py - 11 + bob, (186, 198, 212, 255))
+            frames.append((im, (float(px), float(py))))
+        return [180_000, 180_000, 180_000, 180_000], frames
+
+    if pose == "run":
+        frames = []
+        for bob, stride in ((0, -4), (1, -2), (2, 1), (0, 4), (1, 2), (2, -1)):
+            im, draw = _new()
+            _render_pilgrim_base(draw, px, py, bob=bob, stride=stride, lean=1)
+            # Trailing crimson scarf
+            _draw_rect(draw, px - 16, py - 24 + bob, px - 6, py - 19 + bob, (162, 38, 52, 255))
+            _draw_rect(draw, px - 12, py - 15 + bob, px + 4, py - 13 + bob, (204, 216, 228, 255))
+            frames.append((im, (float(px), float(py))))
+        return [80_000] * 6, frames
+
+    if pose == "jump":
+        frames = []
+        for lift, stride in ((1, 1), (3, 2), (5, 3)):
+            im, draw = _new()
+            _render_pilgrim_base(draw, px, py - lift, stride=stride)
+            _draw_rect(draw, px + 6, py - 24 - lift, px + 9, py - 10 - lift, (226, 236, 246, 255))
+            _draw_rect(draw, px - 12, py - 18, px - 5, py - 6, (120, 28, 38, 230))
+            frames.append((im, (float(px), float(py))))
+        return [70_000, 80_000, 90_000], frames
+
+    if pose == "fall":
+        frames = []
+        for flutter, stride in ((0, -2), (2, -1), (-1, -2)):
+            im, draw = _new()
+            _render_pilgrim_base(draw, px, py - 2, stride=stride)
+            _draw_rect(draw, px - 14 + flutter, py - 32, px - 4, py - 17, (156, 38, 52, 255))
+            _draw_rect(draw, px + 6, py - 17, px + 14, py - 14, (214, 224, 236, 255))
+            frames.append((im, (float(px), float(py))))
+        return [70_000, 70_000, 70_000], frames
+
+    if pose == "dash":
+        frames = []
+        for idx, (trail, height_lift) in enumerate(((16, 0), (18, 0), (14, 1), (9, 2))):
+            im, draw = _new()
+            top = py - 14 - height_lift
+            _draw_rect(draw, px - trail, top + 2, px - 4, py - 2, (132, 30, 42, 195))
+            _draw_rect(draw, px - 8, top, px + 9, py - 2, (176, 46, 56, 255))
+            _draw_rect(draw, px + 2, top - 2, px + 11, top + 6, (128, 138, 152, 255))
+            _draw_rect(draw, px + 6, top + 1, px + 12, top + 3, (250, 214, 124, 255))
+            _draw_rect(draw, px + 9, top + 6, px + 20 - idx, top + 8, (228, 238, 248, 255))
+            _draw_rect(draw, px - 7, py - 3, px + 10, py, (72, 58, 62, 255))
+            frames.append((im, (float(px), float(py))))
+        return [60_000, 60_000, 70_000, 70_000], frames
+
+    if pose == "windup":
+        frames = []
+        for lean, tip_y in ((0, py - 34), (-2, py - 41)):
+            im, draw = _new()
+            _render_pilgrim_base(draw, px, py, lean=lean)
+            draw.line((px + 1, py - 19, px - 11 + lean, tip_y), fill=(214, 170, 86, 255), width=3)
+            draw.line((px - 8 + lean, tip_y + 3, px - 13 + lean, tip_y - 4), fill=(255, 244, 214, 255), width=2)
+            _draw_rect(draw, px - 14 + lean, tip_y - 5, px - 10 + lean, tip_y - 1, (255, 224, 120, 255))
+            frames.append((im, (float(px), float(py))))
+        return [33_333, 33_334], frames
+
+    if pose == "active":
+        frames = []
+        arcs = (
+            ((px + 6, py - 29), (px + 32, py - 30), (px + 44, py - 21), (px + 34, py - 13), (px + 8, py - 16)),
+            ((px + 6, py - 26), (px + 36, py - 28), (px + 44, py - 18), (px + 36, py - 6), (px + 8, py - 9)),
+            ((px + 8, py - 20), (px + 34, py - 20), (px + 42, py - 11), (px + 28, py - 6), (px + 10, py - 9)),
+        )
+        for idx, outer in enumerate(arcs):
+            im, draw = _new()
+            _render_pilgrim_base(draw, px, py, lean=1, stride=2)
+            draw.polygon(outer, fill=(222, 152, 62, 255))
+            inner = tuple((x - 1 if i in (1, 2) else x + 1, y + 2 if i in (0, 1) else y - 2) for i, (x, y) in enumerate(outer))
+            draw.polygon(inner, fill=(255, 242, 198, 255))
+            # Ember sparks along slash tip
+            _draw_rect(draw, px + 39, py - 22 + idx * 4, px + 43, py - 19 + idx * 4, (255, 210, 110, 255))
+            frames.append((im, (float(px), float(py))))
+        return [33_333, 33_333, 33_334], frames
+
+    if pose == "recovery":
+        frames = []
+        for blade_x, blade_y, lean in ((px + 25, py - 8, 2), (px + 18, py - 11, 1), (px + 10, py - 13, 0)):
+            im, draw = _new()
+            _render_pilgrim_base(draw, px, py, lean=lean)
+            draw.line((px + 4, py - 16, blade_x, blade_y), fill=(196, 208, 220, 255), width=2)
+            _draw_rect(draw, px + 3, py - 17, px + 7, py - 14, (206, 162, 80, 255))
+            frames.append((im, (float(px), float(py))))
+        return [55_556, 55_556, 55_555], frames
+
+    if pose == "down":
+        im, _ = _render_player_pose_minimal("down")
+        return [100_000], [(im, (float(px), float(py)))]
+
+    raise ValueError(f"Unexpected player pose {pose!r}")
+
+
+def _render_target_clip_complete(pose: str) -> tuple[list[int], list[tuple[Image.Image, tuple[float, float]]]]:
+    """Render multi-frame original animations for all 6 target M4 poses."""
+    w, h = 88, 56
+    px, py = 32, 50
+
+    def _draw_sentinel_body(
+        draw: ImageDraw.ImageDraw,
+        *,
+        ox: int = 0,
+        oy: int = 0,
+        core: tuple[int, int, int, int],
+        hit_flash: bool = False,
+    ) -> None:
+        stone = (244, 226, 198, 255) if hit_flash else (118, 92, 84, 255)
+        bronze = (255, 240, 212, 255) if hit_flash else (168, 124, 68, 255)
+        _draw_rect(draw, px - 12 + ox, py - 6, px + 12 + ox, py, (78, 58, 56, 255))
+        _draw_rect(draw, px - 10 + ox, py - 28 + oy, px + 10 + ox, py - 6, stone)
+        _draw_rect(draw, px - 12 + ox, py - 30 + oy, px + 12 + ox, py - 24 + oy, bronze)
+        _draw_rect(draw, px - 8 + ox, py - 38 + oy, px + 8 + ox, py - 29 + oy, stone)
+        _draw_rect(draw, px - 3 + ox, py - 40 + oy, px + 3 + ox, py - 37 + oy, bronze)
+        _draw_rect(draw, px + 1 + ox, py - 24 + oy, px + 10 + ox, py - 14 + oy, (44, 30, 32, 255))
+        _draw_rect(draw, px + 3 + ox, py - 22 + oy, px + 9 + ox, py - 16 + oy, core)
+
+    if pose == "target_idle":
+        frames = []
+        for idx, core in enumerate(((118, 198, 174, 255), (144, 224, 198, 255))):
+            im = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+            draw = ImageDraw.Draw(im)
+            _draw_sentinel_body(draw, oy=idx % 2, core=core)
+            frames.append((im, (float(px), float(py))))
+        return [250_000, 250_000], frames
+
+    if pose == "target_hit":
+        frames = []
+        for idx, (ox, flash) in enumerate(((-3, True), (-1, False))):
+            im = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+            draw = ImageDraw.Draw(im)
+            _draw_sentinel_body(
+                draw,
+                ox=ox,
+                core=(255, 250, 228, 255) if flash else (246, 194, 128, 255),
+                hit_flash=flash,
+            )
+            # Impact sparks
+            _draw_rect(draw, px - 16, py - 28 + idx * 4, px - 12, py - 24 + idx * 4, (255, 236, 178, 255))
+            _draw_rect(draw, px + 12, py - 32 + idx * 3, px + 15, py - 29 + idx * 3, (255, 236, 178, 255))
+            frames.append((im, (float(px), float(py))))
+        return [50_000, 50_000], frames
+
+    if pose == "target_windup":
+        frames = []
+        for idx in range(6):
+            im = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+            draw = ImageDraw.Draw(im)
+            core = (255, 236, 134, 255) if idx % 2 else (244, 154, 48, 255)
+            _draw_sentinel_body(draw, ox=-(idx // 3), core=core)
+            # Censer-mace rising above sentinel over the 24-step telegraph
+            lift = min(10, idx * 2)
+            _draw_rect(draw, px - 4, py - 38 - lift, px + 10, py - 28 - lift, (216, 154, 68, 255))
+            _draw_rect(draw, px - 2, py - 36 - lift, px + 8, py - 30 - lift, core)
+            # Pulsing ember telegraph markers across [0, +48] danger zone
+            for gx in range(px + 4 + (idx % 2) * 4, px + 48, 8):
+                _draw_rect(draw, gx, py - 3, gx + 4, py, core)
+            frames.append((im, (float(px), float(py))))
+        return [66_667, 66_667, 66_667, 66_667, 66_666, 66_666], frames
+
+    if pose == "target_active":
+        frames = []
+        sweeps = (
+            ((px + 2, py - 31), (px + 26, py - 32), (px + 48, py - 24), (px + 42, py - 12), (px + 10, py - 15)),
+            ((px + 2, py - 26), (px + 24, py - 32), (px + 48, py - 20), (px + 45, py - 4), (px + 12, py - 6)),
+            ((px + 4, py - 18), (px + 28, py - 22), (px + 47, py - 10), (px + 40, py - 4), (px + 10, py - 5)),
+        )
+        for outer in sweeps:
+            im = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+            draw = ImageDraw.Draw(im)
+            draw.polygon(outer, fill=(228, 86, 44, 255))
+            inner = tuple((x - 1 if i in (1, 2) else x + 2, y + 2 if i in (0, 1) else y - 2) for i, (x, y) in enumerate(outer))
+            draw.polygon(inner, fill=(255, 224, 122, 255))
+            _draw_sentinel_body(draw, ox=1, core=(255, 238, 152, 255))
+            frames.append((im, (float(px), float(py))))
+        return [44_444, 44_444, 44_445], frames
+
+    if pose == "target_recovery":
+        frames = []
+        for idx in range(4):
+            im = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+            draw = ImageDraw.Draw(im)
+            _draw_sentinel_body(draw, core=(140, 134, 150, 255) if idx < 2 else (120, 152, 148, 255))
+            mace_x = px + 22 - idx * 4
+            _draw_rect(draw, mace_x - 10, py - 12 - idx * 2, mace_x, py - 2 - idx * 2, (132, 100, 62, 255))
+            frames.append((im, (float(px), float(py))))
+        return [66_667, 66_667, 66_667, 66_666], frames
+
+    if pose == "target_down":
+        im, _ = _render_target_pose_minimal("target_down")
+        return [100_000], [(im, (float(px), float(py)))]
+
+    raise ValueError(f"Unexpected target pose {pose!r}")
+
+
 def _write_single_pose_clip(
     clip_dir: Path,
     pose_name: str,
@@ -1052,9 +1265,13 @@ def generate_m5_art_sources(
     clips_entry: dict[str, dict[str, str]] = {}
     for pose_name, pose_id in CVAN_M4_POSES.items():
         is_target = pose_name.startswith("target_")
-        renderer = _render_target_pose_minimal if is_target else _render_player_pose_minimal
-        durations = minimal_durations_us[pose_name]
-        frames = [renderer(pose_name)]
+        if variant == "minimal":
+            renderer = _render_target_pose_minimal if is_target else _render_player_pose_minimal
+            durations = minimal_durations_us[pose_name]
+            frames = [renderer(pose_name)]
+        else:
+            clip_fn = _render_target_clip_complete if is_target else _render_player_clip_complete
+            durations, frames = clip_fn(pose_name)
         _write_single_pose_clip(
             out_p / "clips" / pose_name,
             pose_name,
