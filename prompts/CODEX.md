@@ -1,6 +1,6 @@
 # Prompt inicial — Codex (M0)
 
-M4 pasó la prueba de combate en consola. Para el trabajo vigente, lee [el encargo breve de Codex para M5](../docs/M5.md#codex-engine). El prompt de abajo es el registro de M0.
+M4 está cerrado y M5 está listo para la prueba física. Consulta el [traspaso de coordinación](../docs/ORCHESTRATION.md). El prompt de abajo es el registro de M0.
 
 Trabaja únicamente en `codex-workspace`, rama `engine`. Lee AGENTS.md y docs/STATUS.md. Estás encargado de infraestructura y motor nativo de Cvstodia3DS. Antigravity investiga el juego y los conversores en paralelo.
 

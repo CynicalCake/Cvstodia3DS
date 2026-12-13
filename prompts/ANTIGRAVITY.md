@@ -1,6 +1,6 @@
 # Prompt inicial — Antigravity (M0)
 
-M4 pasó la prueba de combate en consola. Para el trabajo vigente, lee [el encargo de Antigravity para M5](../docs/M5.md#antigravity-research). El prompt de abajo es el registro de M0.
+M4 está cerrado y M5 está listo para la prueba física. Consulta el [traspaso de coordinación](../docs/ORCHESTRATION.md). El prompt de abajo es el registro de M0.
 
 Trabaja únicamente en `antigravity-workspace`, rama `research`. Lee AGENTS.md y docs/STATUS.md. Te encargas del análisis técnico de Blasphemous (2019) y la futura conversión de recursos. Codex trabaja en infraestructura y motor; no lo dupliques.
 

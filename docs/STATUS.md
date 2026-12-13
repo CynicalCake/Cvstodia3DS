@@ -1,4 +1,4 @@
-# Estado de Cvstodia3DS al 12 de diciembre de 2026
+# Estado de Cvstodia3DS al 13 de diciembre de 2026
 
 ## M0 completado
 
@@ -32,13 +32,14 @@ La prueba física cubrió el arranque, el render sintético y la salida.
 - [x] Validar las cinco poses con el paquete sintético de 19 cuadros en New Nintendo 3DS física. El responsable confirmó controles, cambios de pose, colisiones y plataformas. La foto muestra 59,8 FPS medios y un máximo de 16,99 ms. [Prueba de las cinco poses](engine/M3.md#prueba-de-las-cinco-poses-en-hardware)
 - [x] Comparar la traza `MOVEMENT_PC` con el modelo a 60 Hz y documentar la diferencia del dash. Quedan abiertos el contraste con mediciones directas en PC y el arte final. [Traza por paso](engine/M3.md#traza-por-paso-del-perfil-pc)
 
-## M4 · Combate básico validado
+## M4 · Cerrado en consola
 
 - [x] La demo de combate con arte propio cargó en New 3DS física. El responsable confirmó movimiento, colisiones, reposo, daño y derrota del blanco. El HUD registró 59,8 FPS. [Resultado en hardware](engine/M4.md#resultado-en-new-nintendo-3ds)
-- [x] Acierto, fallo, daño único y restauración con SELECT verificados en host o Azahar. Queda confirmar SELECT y START en hardware.
+- [x] Acierto, fallo, daño único y restauración con SELECT verificados en host o Azahar. El HUD corregido quedó legible en la segunda prueba física y el responsable confirmó daño al jugador. SELECT y START se incluyen en la siguiente pasada de hardware.
 
 ## M5 · Paquete de arte intercambiable
 
-- [ ] Empaquetar una variante visual propia con los formatos existentes y probarla en New 3DS. Corregir el solapamiento del HUD con las rutas de SD. [Encargos](M5.md)
+- [x] Integrar el empaquetador, la variante de 47 cuadros y el binario con HUD corregido. [Paquete integrado](M5.md#paquete-integrado)
+- [ ] Probar la variante de 47 cuadros en New 3DS, confirmar SELECT y START y registrar el rendimiento. [Prueba en consola](M5.md#prueba-en-consola)
 
 Las herramientas Windows extraídas están en `E:\Proyectos\3ds-ports\Herramientas`. Se identificaron AssetRipper 2.0.0, ILSpy 11.3.0.10298 y el núcleo Azahar libretro para Windows. El núcleo requiere un frontend compatible y queda disponible para diagnóstico.
