@@ -18,6 +18,7 @@ from .m5_artpack import generate_m5_art_sources, pack_m5_sd, read_cvan
 from .m6_fixture import generate_m6_fixture_manifest, validate_m6_fixture_manifest
 from .m6_two_room import generate_m6_art_sources, pack_m6_data, validate_m6_data
 from .m7_local import audit_local_package, pack_local_cvan, pack_local_package
+from .m8_zone import generate_m8_flat_fixture, validate_zone_data
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -132,6 +133,14 @@ def main(argv: list[str] | None = None) -> int:
     m7p.add_argument("manifest", type=Path, help="Local pack JSON manifest")
     m7p.add_argument("output_dir", type=Path, help="Output directory for SD files")
     m7p.add_argument("--wsl-distro", default="Ubuntu", help="WSL distro providing tex3ds (default: Ubuntu)")
+
+    m8f = sub.add_parser("m8-generate-fixture", help="Generate the M8 first-crossover flat zone.txt fixture")
+    m8f.add_argument("output_dir", type=Path, help="Output fixture directory")
+    m8f.add_argument("--wsl-distro", default="Ubuntu", help="WSL distro providing tex3ds (default: Ubuntu)")
+
+    m8v = sub.add_parser("m8-validate-zone", help="Validate an M8 zone directory (zone.txt, rooms/, player/enemy CVAN/T3X)")
+    m8v.add_argument("zone_dir", type=Path, help="Input zone directory")
+    m8v.add_argument("--strict-atlases", action="store_true", help="Require all 9 player poses and 6 enemy poses with M8 phase budgets")
 
     ins = sub.add_parser("inspect", help="Inspect a .cvsp, .cvrm, .cvsm, .cvly, .cvco, or .cvan binary file")
     ins.add_argument("file", type=Path)
@@ -269,6 +278,14 @@ def main(argv: list[str] | None = None) -> int:
             args.output_dir,
             wsl_distro=args.wsl_distro,
         )
+        print(json.dumps(res, indent=2))
+        return 0
+    if args.cmd == "m8-generate-fixture":
+        res = generate_m8_flat_fixture(args.output_dir, wsl_distro=args.wsl_distro)
+        print(json.dumps(res, indent=2))
+        return 0
+    if args.cmd == "m8-validate-zone":
+        res = validate_zone_data(args.zone_dir, require_full_atlases=args.strict_atlases)
         print(json.dumps(res, indent=2))
         return 0
     if args.cmd == "inspect":
