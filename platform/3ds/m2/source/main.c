@@ -123,7 +123,7 @@ static const char *view_room(const CvlyRoom *room, const char *launch_path, doub
         error = "Memoria insuficiente para las paginas.";
         if (pages) {
             size_t texture_bytes = 0;
-            error = room_view_load_pages(room, pages, launch_path, fallback_directory, &texture_bytes);
+            error = room_view_load_pages(room, pages, launch_path, fallback_directory, &texture_bytes, NULL, NULL);
             if (!error) {
                 const double pages_ms = (svcGetSystemTick() - start) / CPU_TICKS_PER_MSEC;
                 printf("\nCarga %.2f ms\n", descriptor_ms + pages_ms);

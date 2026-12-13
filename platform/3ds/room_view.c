@@ -19,6 +19,45 @@ const char *room_view_error(CvlyResult result)
     return messages[result];
 }
 
+static unsigned read_u16(const u8 *bytes)
+{
+    return bytes[0] | ((unsigned)bytes[1] << 8);
+}
+
+static bool valid_page_data(FILE *file, const u8 header[5], unsigned width, unsigned height)
+{
+    const unsigned count = read_u16(header);
+    for (unsigned i = 0; i < count; ++i) {
+        u8 subtexture[12];
+        if (fread(subtexture, 1, sizeof(subtexture), file) != sizeof(subtexture))
+            return false;
+        const unsigned w = read_u16(subtexture), h = read_u16(subtexture + 2);
+        const unsigned left = read_u16(subtexture + 4), top = read_u16(subtexture + 6);
+        const unsigned right = read_u16(subtexture + 8), bottom = read_u16(subtexture + 10);
+        if (!w || !h || left >= right || right > 1024 || top > 1024 || bottom > 1024 || top == bottom)
+            return false;
+        const bool rotated = top < bottom;
+        const unsigned u = rotated ? bottom - top : right - left;
+        const unsigned v = rotated ? right - left : top - bottom;
+        if (u * width != (rotated ? h : w) * 1024 || v * height != (rotated ? w : h) * 1024)
+            return false;
+    }
+
+    u8 payload[4];
+    if (fread(payload, 1, sizeof(payload), file) != sizeof(payload))
+        return false;
+    if (payload[0] != 0)
+        return true; /* The SDK validates compressed streams. Repository fixtures use raw pages. */
+    const unsigned base = width * height * 4;
+    unsigned expected = base;
+    for (unsigned i = 1; i <= header[4]; ++i)
+        expected += base >> (2 * i);
+    const unsigned length = read_u16(payload + 1) | ((unsigned)payload[3] << 16);
+    const long offset = ftell(file);
+    return length == expected && offset >= 0 && fseek(file, 0, SEEK_END) == 0 &&
+           ftell(file) == offset + (long)length;
+}
+
 const char *room_view_load_page(const char *path, RoomPage *page, size_t *texture_bytes)
 {
     FILE *file = fopen(path, "rb");
@@ -36,6 +75,8 @@ const char *room_view_load_page(const char *path, RoomPage *page, size_t *textur
         if (header[3] != GPU_RGBA8 || (header[2] & 0xc0) || !has_images ||
             header[4] > width_log2 || header[4] > height_log2) {
             error = "Se requiere una hoja T3X 2D RGBA8 valida.";
+        } else if (!valid_page_data(file, header, 8u << width_log2, 8u << height_log2)) {
+            error = "Tabla o datos T3X invalidos.";
         } else if (fseek(file, 0, SEEK_SET) != 0) {
             error = "Error de lectura.";
         } else {
@@ -62,7 +103,8 @@ const char *room_view_load_page(const char *path, RoomPage *page, size_t *textur
 }
 
 const char *room_view_load_pages(const CvlyRoom *room, RoomPage *pages, const char *launch_path,
-                                 const char *fallback_directory, size_t *texture_bytes)
+                                 const char *fallback_directory, size_t *texture_bytes,
+                                 const char *subdirectory, unsigned *failed_page)
 {
     for (uint32_t i = 0; i < room->piece_count; ++i) {
         const CvlyPiece *piece = &room->pieces[i];
@@ -72,16 +114,19 @@ const char *room_view_load_pages(const CvlyRoom *room, RoomPage *pages, const ch
     }
 
     for (unsigned i = 0; i < room->page_count; ++i) {
-        char filename[sizeof("page-65535.t3x")];
+        char filename[PATH_MAX + 1];
         char path[PATH_MAX + 1];
-        snprintf(filename, sizeof(filename), "page-%u.t3x", i);
-        if (!asset_path(path, sizeof(path), launch_path, fallback_directory, filename)) {
-            printf("Archivo %s\n", filename);
-            return "Ruta de pagina demasiado larga.";
-        }
-        const char *error = room_view_load_page(path, &pages[i], texture_bytes);
+        const int length = snprintf(filename, sizeof(filename), "%s%spage-%u.t3x",
+                                    subdirectory ? subdirectory : "", subdirectory ? "/" : "", i);
+        const bool has_path = length >= 0 && (size_t)length < sizeof(filename) &&
+                              asset_path(path, sizeof(path), launch_path, fallback_directory, filename);
+        const char *error = has_path ? room_view_load_page(path, &pages[i], texture_bytes)
+                                    : "Ruta de pagina demasiado larga.";
         if (error) {
-            printf("Archivo\n%s\n", path);
+            if (failed_page)
+                *failed_page = i;
+            else
+                printf("Archivo\n%s\n", has_path ? path : filename);
             return error;
         }
     }

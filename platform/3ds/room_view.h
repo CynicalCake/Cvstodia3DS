@@ -15,7 +15,8 @@ typedef struct {
 const char *room_view_error(CvlyResult result);
 const char *room_view_load_page(const char *path, RoomPage *page, size_t *texture_bytes);
 const char *room_view_load_pages(const CvlyRoom *room, RoomPage *pages, const char *launch_path,
-                                 const char *fallback_directory, size_t *texture_bytes);
+                                 const char *fallback_directory, size_t *texture_bytes,
+                                 const char *subdirectory, unsigned *failed_page);
 void room_view_free_pages(RoomPage *pages, uint16_t count);
 const char *room_view_init(size_t max_images);
 bool room_view_begin(C3D_RenderTarget *top);
