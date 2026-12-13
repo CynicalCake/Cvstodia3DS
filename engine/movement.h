@@ -10,17 +10,20 @@ enum { MOVEMENT_HZ = 60, PLAYER_WIDTH = 16, PLAYER_HEIGHT = 32 };
 
 typedef struct {
     float axis;
-    bool jump, slide;
+    bool jump, slide, hold_jump;
 } MovementInput;
+
+typedef enum { MOVEMENT_FIXTURE, MOVEMENT_PC } MovementMode;
 
 typedef struct {
     double x, y, vx, vy;
     int facing;
-    unsigned slide_steps;
-    bool grounded;
+    unsigned slide_steps, cooldown_steps, jump_steps, coyote_steps;
+    MovementMode mode;
+    bool grounded, reduced_body;
 } Player;
 
-Player movement_spawn(const CvcoRoom *room);
+Player movement_spawn(const CvcoRoom *room, MovementMode mode);
 void movement_step(const CvcoRoom *room, Player *player, MovementInput input);
 CvlyPoint movement_camera(const CvlyRoom *visual, const Player *player);
 

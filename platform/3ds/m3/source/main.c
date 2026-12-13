@@ -5,6 +5,7 @@
 #include <stdlib.h>
 
 #include "asset_path.h"
+#include "cvan.h"
 #include "cvsm.h"
 #include "movement.h"
 #include "room_view.h"
@@ -18,6 +19,8 @@ typedef struct {
     RoomPage *pages;
     RoomPage sprite;
     CvsmDescriptor sprite_descriptor;
+    CvanAtlas animation;
+    RoomPage animation_page;
 } Scene;
 
 typedef struct {
@@ -108,12 +111,49 @@ static const char *load_sprite(Scene *scene, const char *launch_path, size_t *te
     return NULL;
 }
 
-static float pad_axis(int axis)
+static const char *load_animation(Scene *scene, const char *launch_path, size_t *texture_bytes)
+{
+    char path[PATH_MAX + 1];
+    if (!data_path(path, sizeof(path), launch_path, "player.cvan"))
+        return "Ruta de player.cvan demasiado larga.";
+    FILE *file = fopen(path, "rb");
+    if (!file && errno == ENOENT)
+        return NULL;
+    if (!file)
+        return strerror(errno);
+    const bool loaded = cvan_read(file, &scene->animation);
+    fclose(file);
+    if (!loaded)
+        return "player.cvan v1 invalido.";
+
+    if (!data_path(path, sizeof(path), launch_path, "player.t3x"))
+        return "Ruta de player.t3x demasiado larga.";
+    for (uint16_t i = 0; i < scene->animation.count; ++i) {
+        const size_t required = (size_t)scene->animation.frames[i].subtexture + 1;
+        if (required > scene->animation_page.required_images)
+            scene->animation_page.required_images = required;
+    }
+    const char *error = room_view_load_page(path, &scene->animation_page, texture_bytes);
+    if (error) {
+        printf("%s\n", path);
+        return error;
+    }
+    for (uint16_t i = 0; i < scene->animation.count; ++i) {
+        const CvanFrame *frame = &scene->animation.frames[i];
+        const C2D_Image image = C2D_SpriteSheetGetImage(scene->animation_page.sheet, frame->subtexture);
+        if (image.subtex->width != frame->width || image.subtex->height != frame->height)
+            return "La hoja player.t3x no coincide con CVAN.";
+    }
+    return NULL;
+}
+
+static float pad_axis(int axis, MovementMode mode)
 {
     const int magnitude = abs(axis);
-    if (magnitude <= PAD_DEAD_ZONE)
+    const int dead_zone = mode == MOVEMENT_PC ? 0 : PAD_DEAD_ZONE;
+    if (magnitude <= dead_zone)
         return 0.0f;
-    const float value = (float)(magnitude - PAD_DEAD_ZONE) / (PAD_FULL - PAD_DEAD_ZONE);
+    const float value = (float)(magnitude - dead_zone) / (PAD_FULL - dead_zone);
     return copysignf(fminf(value, 1.0f), (float)axis);
 }
 
@@ -169,14 +209,16 @@ static bool draw_collision(const CvcoRoom *room, CvlyPoint camera)
     return true;
 }
 
-static bool draw_player(const Scene *scene, const Player *player, CvlyPoint camera)
+static bool draw_player(const Scene *scene, const Player *player, CvlyPoint camera, const CvanFrame *frame)
 {
     if (scene->sprite.sheet) {
-        const C2D_Image image = C2D_SpriteSheetGetImage(scene->sprite.sheet, 0);
-        const CvsmPoint offset = cvsm_draw_origin(&scene->sprite_descriptor, 0, 0);
-        const double x = player->x + offset.x * player->facing, y = player->y + offset.y;
-        const double other_x = x + image.subtex->width * player->facing;
-        if (fmax(x, other_x) < camera.x - 320.0 || fmin(x, other_x) > camera.x + 320.0 ||
+        const C2D_Image image = frame ? C2D_SpriteSheetGetImage(scene->animation_page.sheet, frame->subtexture)
+                                      : C2D_SpriteSheetGetImage(scene->sprite.sheet, 0);
+        const CvsmPoint offset = frame ? (CvsmPoint){frame->offset_x, frame->offset_y}
+                                       : cvsm_draw_origin(&scene->sprite_descriptor, 0, 0);
+        const double left = player->facing > 0 ? offset.x : -offset.x - image.subtex->width;
+        const double x = player->x + left, y = player->y + offset.y;
+        if (x + image.subtex->width < camera.x - 320.0 || x > camera.x + 320.0 ||
             y + image.subtex->height < camera.y - 180.0 || y > camera.y + 180.0)
             return true;
         const CvlyPoint origin = world_to_screen(camera, x, y);
@@ -195,13 +237,14 @@ static bool draw_player(const Scene *scene, const Player *player, CvlyPoint came
     return C2D_DrawRectSolid(body.x, body.y, 0.5f, width, height, color);
 }
 
-static bool draw_scene(const Scene *scene, const Player *player, CvlyPoint camera, bool overlay, u32 *drawn)
+static bool draw_scene(const Scene *scene, const Player *player, CvlyPoint camera,
+                       const CvanFrame *frame, bool overlay, u32 *drawn)
 {
     const CvlyRoom *room = &scene->visual;
     /* The final layer of both M2 packages is in front of the player. */
     const unsigned actor_layer = room->layer_count > 1 ? room->layer_count - 1 : room->layer_count;
     for (unsigned i = 0; i <= room->layer_count; ++i) {
-        if (i == actor_layer && !draw_player(scene, player, camera))
+        if (i == actor_layer && !draw_player(scene, player, camera, frame))
             return false;
         if (i < room->layer_count && !room_view_draw_layer(room, &room->layers[i], scene->pages, camera, drawn))
             return false;
@@ -246,13 +289,25 @@ static void show_stats(const Player *player, CvlyPoint camera, u32 pieces, const
     }
 }
 
+static CvanPose player_pose(const Player *player)
+{
+    if (!player->grounded)
+        return player->vy < 0.0 ? CVAN_JUMP : CVAN_FALL;
+    if (player->slide_steps)
+        return CVAN_DASH;
+    return player->vx != 0.0 ? CVAN_RUN : CVAN_IDLE;
+}
+
 static const char *play_scene(C3D_RenderTarget *top, const Scene *scene)
 {
-    Player player = movement_spawn(&scene->collision);
+    const MovementMode mode = scene->visual.layer_count ? MOVEMENT_PC : MOVEMENT_FIXTURE;
+    Player player = movement_spawn(&scene->collision, mode);
     MovementInput input = {0};
     bool overlay = !scene->sprite.sheet;
     u64 last_time = svcGetSystemTick(), accumulator = 0, next_display = 0;
     FrameStats stats = {0};
+    CvanPose pose = player_pose(&player);
+    uint64_t pose_steps = 0;
     while (aptMainLoop()) {
         hidScanInput();
         const u32 pressed = hidKeysDown();
@@ -262,19 +317,22 @@ static const char *play_scene(C3D_RenderTarget *top, const Scene *scene)
             overlay = !overlay;
         const u64 now = svcGetSystemTick();
         if (pressed & KEY_SELECT) {
-            player = movement_spawn(&scene->collision);
+            player = movement_spawn(&scene->collision, mode);
             stats = (FrameStats){0};
             input = (MovementInput){0};
             accumulator = 0;
             last_time = now;
             next_display = 0;
+            pose = player_pose(&player);
+            pose_steps = 0;
         }
 
         circlePosition pad;
         hidCircleRead(&pad);
-        input.axis = pad_axis(pad.dx);
+        input.axis = pad_axis(pad.dx, mode);
         input.jump |= (pressed & KEY_A) != 0;
         input.slide |= (pressed & KEY_B) != 0;
+        input.hold_jump = (hidKeysHeld() & KEY_A) != 0;
         const u64 elapsed = now - last_time;
         last_time = now;
         /* Keep the step independent of the display rate and cap catch-up at 100 ms. */
@@ -284,13 +342,17 @@ static const char *play_scene(C3D_RenderTarget *top, const Scene *scene)
             movement_step(&scene->collision, &player, input);
             input.jump = input.slide = false;
             accumulator -= SYSCLOCK_ARM11;
+            const CvanPose next_pose = player_pose(&player);
+            pose_steps = next_pose == pose ? pose_steps + 1 : 0;
+            pose = next_pose;
         }
 
         if (!room_view_begin(top))
             continue;
         const CvlyPoint camera = movement_camera(&scene->visual, &player);
         u32 drawn = 0;
-        const bool complete = draw_scene(scene, &player, camera, overlay, &drawn);
+        const CvanFrame *frame = cvan_frame(&scene->animation, pose, pose_steps * 1000000 / MOVEMENT_HZ);
+        const bool complete = draw_scene(scene, &player, camera, frame, overlay, &drawn);
         C3D_FrameEnd(0);
         if (!complete)
             return "Demasiados elementos visibles por frame.";
@@ -298,6 +360,9 @@ static const char *play_scene(C3D_RenderTarget *top, const Scene *scene)
         record_frame(&stats, end, drawn);
         if (end >= next_display) {
             show_stats(&player, camera, drawn, &stats);
+            if (scene->animation.count)
+                printf("\x1b[KPose %d | cuadro %u\n", pose,
+                       frame ? (unsigned)(frame - scene->animation.frames) + 1 : 0);
             next_display = end + SYSCLOCK_ARM11 / 4;
         }
     }
@@ -329,11 +394,15 @@ static const char *run_scene(Scene *scene, const char *launch_path)
                              : "Memoria insuficiente para las paginas.";
         if (!error)
             error = load_sprite(scene, launch_path, &texture_bytes);
+        if (!error)
+            error = load_animation(scene, launch_path, &texture_bytes);
     }
     if (!error) {
         printf("Formas %" PRIu32 " | carga %.2f ms\n", scene->collision.count,
                (svcGetSystemTick() - start) / CPU_TICKS_PER_MSEC);
         printf("Texturas %zu bytes\n", texture_bytes);
+        if (scene->animation.count)
+            printf("Animacion CVAN | %u cuadros\n", scene->animation.count);
         printf("Circle Pad mueve | A salto | B desliza\nX colisiones | SELECT reinicia\nSTART sale\n");
         error = play_scene(top, scene);
         if (error)
@@ -343,6 +412,8 @@ static const char *run_scene(Scene *scene, const char *launch_path)
         C3D_RenderTargetDelete(top);
     if (scene->sprite.sheet)
         C2D_SpriteSheetFree(scene->sprite.sheet);
+    if (scene->animation_page.sheet)
+        C2D_SpriteSheetFree(scene->animation_page.sheet);
     room_view_free_pages(scene->pages, scene->visual.page_count);
     C2D_Fini();
     C3D_Fini();
@@ -357,6 +428,7 @@ int main(int argc, char *argv[])
 
     Scene scene = {0};
     const char *error = run_scene(&scene, argc > 0 ? argv[0] : NULL);
+    cvan_free(&scene.animation);
     cvly_free(&scene.visual);
     cvco_free(&scene.collision);
     if (error) {

@@ -1,3 +1,4 @@
+#include "cvan.h"
 #include "movement.h"
 
 #include <assert.h>
@@ -82,7 +83,7 @@ static void replay_step(const CvcoRoom *room, Player *player, FILE *trace,
 
 static void test_platform(const CvcoRoom *room, FILE *trace)
 {
-    Player player = movement_spawn(room);
+    Player player = movement_spawn(room, MOVEMENT_FIXTURE);
     assert(player.grounded);
     for (unsigned tick = 0; tick < 24; ++tick) {
         replay_step(room, &player, trace, "plataforma", tick, (MovementInput){.axis = 1});
@@ -110,7 +111,7 @@ static void test_platform(const CvcoRoom *room, FILE *trace)
 
 static void test_ramp(const CvcoRoom *room, FILE *trace, bool mirrored)
 {
-    Player player = movement_spawn(room);
+    Player player = movement_spawn(room, MOVEMENT_FIXTURE);
     unsigned ramp_steps[2] = {0, 0};
     for (unsigned tick = 0; tick < 160; ++tick) {
         const unsigned returning = tick >= 105;
@@ -147,7 +148,7 @@ static void test_mirrored_ramp(const CvcoRoom *room, FILE *trace)
 
 static void test_slide(const CvcoRoom *room, FILE *trace)
 {
-    Player player = movement_spawn(room);
+    Player player = movement_spawn(room, MOVEMENT_FIXTURE);
     for (unsigned tick = 0; tick < 145; ++tick)
         replay_step(room, &player, trace, "pared", tick, (MovementInput){.axis = tick < 121 ? 1 : 0});
     assert(player.grounded && near(player.x, 434.4) && player.y == 192);
@@ -157,13 +158,14 @@ static void test_slide(const CvcoRoom *room, FILE *trace)
         replay_step(room, &player, trace, "pared", tick, (MovementInput){.axis = 1});
     assert(player.grounded && player.x == 440 && player.vx == 0 && player.slide_steps == 0);
 
-    player = movement_spawn(room);
+    player = movement_spawn(room, MOVEMENT_FIXTURE);
     for (unsigned tick = 0; tick < 18; ++tick) {
         replay_step(room, &player, trace, "duracion", tick,
                     (MovementInput){.axis = tick ? -1 : 0, .slide = tick == 0});
         assert(player.facing == 1 && player.grounded && near(player.x, 64 + 5 * (tick + 1)));
-        assert(player.slide_steps == 17 - tick);
+        assert(player.slide_steps == 18 - tick);
     }
+    replay_step(room, &player, trace, "duracion", 18, (MovementInput){0});
     assert(player.slide_steps == 0);
 }
 
@@ -171,7 +173,7 @@ static void test_ceilings_and_sweeps(void)
 {
     CvcoShape shapes[] = {{CVCO_SOLID, 0, 192, 100, 224}, {CVCO_SOLID, 5, 149, 80, 155}};
     const CvcoRoom room = {.spawn_x = 32, .spawn_y = 192, .count = 2, .shapes = shapes};
-    Player player = movement_spawn(&room);
+    Player player = movement_spawn(&room, MOVEMENT_FIXTURE);
     movement_step(&room, &player, (MovementInput){.jump = true});
     assert(player.y == 187 && player.vy == 0 && !player.grounded);
     movement_step(&room, &player, (MovementInput){.jump = true, .slide = true});
@@ -207,10 +209,78 @@ static void test_camera(void)
     assert(camera.x == 1472 && camera.y == 1184);
 }
 
+static void test_pc_motion(const CvcoRoom *room)
+{
+    for (unsigned held = 0; held <= 1; ++held) {
+        Player player = movement_spawn(room, MOVEMENT_PC);
+        double apex = player.y;
+        for (unsigned step = 0; step < 60; ++step) {
+            movement_step(room, &player, (MovementInput){.jump = step == 0, .hold_jump = held != 0});
+            apex = fmin(apex, player.y);
+        }
+        assert(fabs(room->spawn_y - apex - (held ? 74.53 : 54.40)) < 0.02);
+        assert(player.grounded && player.y == room->spawn_y);
+    }
+
+    Player player = movement_spawn(room, MOVEMENT_PC);
+    movement_step(room, &player, (MovementInput){.axis = 0.39f});
+    assert(player.x == room->spawn_x);
+    for (unsigned step = 0; step < 10; ++step)
+        movement_step(room, &player, (MovementInput){.axis = 0.41f});
+    const double x = player.x;
+    movement_step(room, &player, (MovementInput){.axis = 1});
+    assert(near(player.x - x, 160.0 / MOVEMENT_HZ));
+
+    player = movement_spawn(room, MOVEMENT_PC);
+    for (unsigned step = 0; step < 21; ++step) {
+        movement_step(room, &player, (MovementInput){.slide = step == 0});
+        assert(player.slide_steps && player.reduced_body && player.grounded);
+    }
+    assert(fabs(player.x - room->spawn_x - 118.82) < 0.02);
+    movement_step(room, &player, (MovementInput){.slide = true});
+    assert(!player.slide_steps && !player.reduced_body && player.cooldown_steps);
+}
+
+static void test_run_clip(const char *path)
+{
+    FILE *file = fopen(path, "rb");
+    assert(file);
+    CvanAtlas atlas;
+    assert(cvan_read(file, &atlas));
+    uint8_t bytes[416];
+    rewind(file);
+    assert(fread(bytes, 1, sizeof(bytes), file) == sizeof(bytes));
+    assert(fclose(file) == 0);
+    assert(atlas.clips[CVAN_RUN].count == 14 && atlas.clips[CVAN_RUN].duration_us == 560000);
+    assert(!cvan_frame(&atlas, CVAN_IDLE, 0));
+    assert(cvan_frame(&atlas, CVAN_RUN, 0) == cvan_frame(&atlas, CVAN_RUN, 560000));
+    for (unsigned i = 0; i < 14; ++i) {
+        assert(cvan_frame(&atlas, CVAN_RUN, i * 40000) == &atlas.frames[i]);
+        assert(cvan_frame(&atlas, CVAN_RUN, (i + 1) * 40000 - 1) == &atlas.frames[i]);
+    }
+    assert(near(atlas.frames[0].offset_x, -47.896004) && near(atlas.frames[0].offset_y, -69));
+    cvan_free(&atlas);
+
+    const struct { unsigned offset; uint8_t value; } bad[] = {
+        {4, 2}, {6, 1}, {10, 15}, {12, 2}, {16, 5}, {18, 2}, {20, 1},
+        {24, 1}, {28, 0}, {44, 1}, {48, 1}
+    };
+    for (size_t i = 0; i < sizeof(bad) / sizeof(*bad); ++i) {
+        FILE *invalid = tmpfile();
+        assert(invalid);
+        const uint8_t previous = bytes[bad[i].offset];
+        bytes[bad[i].offset] = bad[i].value;
+        assert(fwrite(bytes, 1, sizeof(bytes), invalid) == sizeof(bytes));
+        assert(!cvan_read(invalid, &atlas) && !atlas.frames);
+        assert(fclose(invalid) == 0);
+        bytes[bad[i].offset] = previous;
+    }
+}
+
 int main(int argc, char **argv)
 {
-    if (argc != 3) {
-        fprintf(stderr, "Usage: %s room.cvco trace.csv\n", argv[0]);
+    if (argc < 3 || argc > 4) {
+        fprintf(stderr, "Usage: %s room.cvco trace.csv [player.cvan]\n", argv[0]);
         return EXIT_FAILURE;
     }
     FILE *fixture = fopen(argv[1], "rb");
@@ -229,6 +299,9 @@ int main(int argc, char **argv)
     assert(fclose(trace) == 0);
     test_ceilings_and_sweeps();
     test_camera();
+    test_pc_motion(&room);
+    if (argc == 4)
+        test_run_clip(argv[3]);
     cvco_free(&room);
     assert(room.shapes == NULL && room.count == 0);
     puts("CVCO v1, movimiento y camara M3: OK");
