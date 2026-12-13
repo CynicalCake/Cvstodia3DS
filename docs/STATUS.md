@@ -37,9 +37,13 @@ La prueba física cubrió el arranque, el render sintético y la salida.
 - [x] La demo de combate con arte propio cargó en New 3DS física. El responsable confirmó movimiento, colisiones, reposo, daño y derrota del blanco. El HUD registró 59,8 FPS. [Resultado en hardware](engine/M4.md#resultado-en-new-nintendo-3ds)
 - [x] Acierto, fallo, daño único y restauración con SELECT verificados en host o Azahar. El HUD corregido quedó legible en la segunda prueba física y el responsable confirmó daño al jugador. SELECT y START se incluyen en la siguiente pasada de hardware.
 
-## M5 · Paquete de arte intercambiable
+## M5 · Cerrado en consola
 
 - [x] Integrar el empaquetador, la variante de 47 cuadros y el binario con HUD corregido. [Paquete integrado](M5.md#paquete-integrado)
-- [ ] Probar la variante de 47 cuadros en New 3DS, confirmar SELECT y START y registrar el rendimiento. [Prueba en consola](M5.md#prueba-en-consola)
+- [x] La variante de 47 cuadros cargó en New Nintendo 3DS física. Se confirmó daño en ambos sentidos, derrota del blanco, reinicio con **SELECT** y regreso al lanzador con **START**. El HUD registró 59,8 FPS de media y un máximo de 17,12 ms por cuadro. [Resultado en consola](M5.md#resultado-en-new-nintendo-3ds)
+
+## M6 · Próximo incremento propuesto
+
+Dar patrulla, aproximación y un ataque anunciado al Relicario Centinela en la sala de M5. [Encargos y prueba de aceptación](ORCHESTRATION.md#m6--relicario-centinela-en-movimiento)
 
 Las herramientas Windows extraídas están en `E:\Proyectos\3ds-ports\Herramientas`. Se identificaron AssetRipper 2.0.0, ILSpy 11.3.0.10298 y el núcleo Azahar libretro para Windows. El núcleo requiere un frontend compatible y queda disponible para diagnóstico.
