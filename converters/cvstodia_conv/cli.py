@@ -17,6 +17,7 @@ from .m4_combat import generate_m4_combat_manifest, validate_m4_target_manifest
 from .m5_artpack import generate_m5_art_sources, pack_m5_sd, read_cvan
 from .m6_fixture import generate_m6_fixture_manifest, validate_m6_fixture_manifest
 from .m6_two_room import generate_m6_art_sources, pack_m6_data, validate_m6_data
+from .m7_local import audit_local_package, pack_local_cvan, pack_local_package
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -115,6 +116,22 @@ def main(argv: list[str] | None = None) -> int:
     m6d = sub.add_parser("m6-validate-data", help="Validate M6 data/ tree, T3X headers, CVAN/CVLY/CVCO, and fixture")
     m6d.add_argument("data_dir", type=Path, help="Input data/ directory to validate")
     m6d.add_argument("fixture_manifest", type=Path, help="Input m6-fixture.json path")
+
+    m7a = sub.add_parser("m7-audit-local", help="Audit a local SD package, T3X/CVLY/CVCO/CVAN/CVSM binaries, and pose coverage")
+    m7a.add_argument("package_dir", type=Path, help="Package directory containing room.cvco, room.cvly, page-*.t3x, etc.")
+    m7a.add_argument("--raw-dir", type=Path, default=None, help="Optional raw YAML/PNG export directory")
+    m7a.add_argument("--clip-manifest", action="append", default=[], type=Path, help="Optional clip_manifest.json to validate")
+
+    m7c = sub.add_parser("m7-pack-cvan", help="Pack 1..15 clip manifests into player|enemy .cvan + .t3x without M4/M5 fixture locks")
+    m7c.add_argument("output_dir", type=Path, help="Output directory where <stem>.cvan and <stem>.t3x are written")
+    m7c.add_argument("--clip", nargs="+", action="append", required=True, metavar="MANIFEST [SHEET]", help="Clip manifest path and optional sheet PNG path")
+    m7c.add_argument("--stem", choices=["player", "enemy"], default="player", help="Output atlas stem (default: player)")
+    m7c.add_argument("--wsl-distro", default="Ubuntu", help="WSL distro providing tex3ds (default: Ubuntu)")
+
+    m7p = sub.add_parser("m7-pack-local", help="Build a generic M7 single-room local package with optional fallback sprite, enemy atlas, and encounter")
+    m7p.add_argument("manifest", type=Path, help="Local pack JSON manifest")
+    m7p.add_argument("output_dir", type=Path, help="Output directory for SD files")
+    m7p.add_argument("--wsl-distro", default="Ubuntu", help="WSL distro providing tex3ds (default: Ubuntu)")
 
     ins = sub.add_parser("inspect", help="Inspect a .cvsp, .cvrm, .cvsm, .cvly, .cvco, or .cvan binary file")
     ins.add_argument("file", type=Path)
@@ -222,6 +239,36 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if args.cmd == "m6-validate-data":
         res = validate_m6_data(args.data_dir, args.fixture_manifest)
+        print(json.dumps(res, indent=2))
+        return 0
+    if args.cmd == "m7-audit-local":
+        res = audit_local_package(
+            args.package_dir,
+            clip_manifests=args.clip_manifest,
+            raw_dir=args.raw_dir,
+        )
+        print(json.dumps(res, indent=2))
+        return 0
+    if args.cmd == "m7-pack-cvan":
+        clip_pairs = []
+        for entry in args.clip:
+            if len(entry) not in (1, 2):
+                raise ValueError(f"--clip expects MANIFEST [SHEET], got {entry!r}")
+            clip_pairs.append((Path(entry[0]), Path(entry[1]) if len(entry) == 2 else None))
+        res = pack_local_cvan(
+            clip_pairs,
+            args.output_dir,
+            output_stem=args.stem,
+            wsl_distro=args.wsl_distro,
+        )
+        print(json.dumps(res, indent=2))
+        return 0
+    if args.cmd == "m7-pack-local":
+        res = pack_local_package(
+            args.manifest,
+            args.output_dir,
+            wsl_distro=args.wsl_distro,
+        )
         print(json.dumps(res, indent=2))
         return 0
     if args.cmd == "inspect":
