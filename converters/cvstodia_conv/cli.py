@@ -18,6 +18,7 @@ from .m5_artpack import generate_m5_art_sources, pack_m5_sd, read_cvan
 from .m6_fixture import generate_m6_fixture_manifest, validate_m6_fixture_manifest
 from .m6_two_room import generate_m6_art_sources, pack_m6_data, validate_m6_data
 from .m7_local import audit_local_package, pack_local_cvan, pack_local_package
+from .m8_assets import generate_m8_art_sources, generate_m8_pc_register, pack_m8_zone
 from .m8_zone import generate_m8_flat_fixture, validate_zone_data
 
 
@@ -141,6 +142,19 @@ def main(argv: list[str] | None = None) -> int:
     m8v = sub.add_parser("m8-validate-zone", help="Validate an M8 zone directory (zone.txt, rooms/, player/enemy CVAN/T3X)")
     m8v.add_argument("zone_dir", type=Path, help="Input zone directory")
     m8v.add_argument("--strict-atlases", action="store_true", help="Require all 9 player poses and 6 enemy poses with M8 phase budgets")
+
+    m8g = sub.add_parser("m8-generate-art", help="Generate M8 3-room zone.txt and 2 original actor atlas sources")
+    m8g.add_argument("output_dir", type=Path, help="Output source directory")
+    m8g.add_argument("--preview-dir", type=Path, default=None, help="Optional directory to write room & actor review PNGs")
+
+    m8p = sub.add_parser("m8-pack-zone", help="Convert M8 sources into reproducible data/ tree and validate")
+    m8p.add_argument("src_dir", type=Path, help="Input source directory")
+    m8p.add_argument("out_data_dir", type=Path, help="Output data/ directory")
+    m8p.add_argument("--wsl-distro", default="Ubuntu", help="WSL distro providing tex3ds (default: Ubuntu)")
+
+    m8r = sub.add_parser("m8-pc-register", help="Emit M8 PC reference & timing evidence register JSON")
+    m8r.add_argument("output_file", type=Path, help="Output JSON file path")
+    m8r.add_argument("--pc-traces-summary", type=Path, default=None, help="Optional summary.json from local-assets/m3/pc-traces")
 
     ins = sub.add_parser("inspect", help="Inspect a .cvsp, .cvrm, .cvsm, .cvly, .cvco, or .cvan binary file")
     ins.add_argument("file", type=Path)
@@ -286,6 +300,18 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if args.cmd == "m8-validate-zone":
         res = validate_zone_data(args.zone_dir, require_full_atlases=args.strict_atlases)
+        print(json.dumps(res, indent=2))
+        return 0
+    if args.cmd == "m8-generate-art":
+        res = generate_m8_art_sources(args.output_dir, preview_dir=args.preview_dir)
+        print(json.dumps(res, indent=2))
+        return 0
+    if args.cmd == "m8-pack-zone":
+        res = pack_m8_zone(args.src_dir, args.out_data_dir, wsl_distro=args.wsl_distro)
+        print(json.dumps(res, indent=2))
+        return 0
+    if args.cmd == "m8-pc-register":
+        res = generate_m8_pc_register(args.output_file, pc_traces_summary=args.pc_traces_summary)
         print(json.dumps(res, indent=2))
         return 0
     if args.cmd == "inspect":
