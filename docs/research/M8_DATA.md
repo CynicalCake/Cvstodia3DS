@@ -145,7 +145,7 @@ python -m converters.cvstodia_conv.cli m8-pc-register ..\artifacts\m8\research\p
 python -m pytest -v tests/converters/
 ```
 
-- **`python -m pytest -v tests/converters/`**: **`56 passed in 10.54s`** (`0` fallos, `0` omitidas; incluye `test_m8_zone.py` + `test_m8_assets.py` de generación/empaquetado de extremo a extremo en `tmp_path` y validaciones de determinismo, hitbox, conectividad de zona y evidencias).
+- **`python -m pytest -v tests/converters/`**: **`55 passed, 1 skipped in 13.27s`** (`0` fallos; omitida únicamente `tests/converters/test_m1_sprite.py::test_cli_synthetic_end_to_end_with_tex3ds` al no existir `tex3ds` nativo en `PATH` de Windows; pasaron todas las pruebas M2..M8, incluidas las `7` pruebas nuevas de `test_m8_zone.py` y `test_m8_assets.py`).
 - **`m8-validate-zone ..\artifacts\m8\research\data --strict-atlases`**: `"valid": true`, `"round_trip_confirmed": true`, `14` archivos comprobados, `RUN1==RUN2==DATA`.
 
 ---
