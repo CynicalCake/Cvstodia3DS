@@ -18,7 +18,7 @@ enum { DEMO_DRAW_ITEMS = PLAYER_DRAW_ITEMS + 1 + 4 * 4 };
 static const char fallback_directory[] = "sdmc:/3ds/cvstodia-m4/";
 static const char demo_title[] = "Cvstodia3DS M4";
 static const char demo_controls[] =
-    "Circle Pad mueve | A salto | B desliza\nY ataque | X cajas | SELECT reinicia\nSTART sale";
+    "Y ataque | X cajas\nSELECT reinicia | START sale\nCircle Pad mueve | A salto | B desliza";
 #else
 enum { DEMO_DRAW_ITEMS = PLAYER_DRAW_ITEMS };
 static const char fallback_directory[] = "sdmc:/3ds/cvstodia-m3/";
@@ -389,7 +389,11 @@ static void show_stats(const Player *player, CvlyPoint camera, u32 pieces, const
         printf("\x1b[KFrame %.2f ms | max %.2f ms\n",
                stats->last_ticks / CPU_TICKS_PER_MSEC, stats->worst_ticks / CPU_TICKS_PER_MSEC);
     } else {
+#ifdef CVSTODIA_COMBAT_DEMO
+        printf("\x1b[KMedia -- | -- FPS\n\x1b[KFrame -- | max --\n");
+#else
         printf("\x1b[K\n\x1b[K");
+#endif
     }
 }
 
@@ -543,12 +547,21 @@ static const char *run_scene(Scene *scene, const char *launch_path)
     if (!error)
         error = load_animation(scene, launch_path, &texture_bytes);
     if (!error) {
+#ifdef CVSTODIA_COMBAT_DEMO
+        /* Asset paths can wrap and scroll the loading console. Start the HUD at row one. */
+        consoleClear();
+        printf("%s\n\n", demo_title);
+        puts(demo_controls);
+        putchar('\n');
+#endif
         printf("Formas %" PRIu32 " | carga %.2f ms\n", scene->collision.count,
                (svcGetSystemTick() - start) / CPU_TICKS_PER_MSEC);
         printf("Texturas %zu bytes\n", texture_bytes);
         if (scene->animation.count)
             printf("Animacion CVAN | %u cuadros\n", scene->animation.count);
+#ifndef CVSTODIA_COMBAT_DEMO
         puts(demo_controls);
+#endif
         error = play_scene(top, scene);
         if (error)
             printf("\x1b[26;1H\n");
