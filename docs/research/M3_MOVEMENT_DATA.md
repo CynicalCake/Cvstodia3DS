@@ -275,5 +275,93 @@ Ejemplo mínimo de cabecera y cuadro `0` en `artifacts/m3-synthetic-clips/idle/c
 }
 ```
 
-*`jump`, `fall`, `dash`, auditoría de transiciones en PC y comparación de los 4 casos de movimiento en curso (siguiente commit).*
+### 6.2 Salto (`jump`, `clip_id = 2`, ejemplo de final de clip)
+
+- **Manifiesto**: `artifacts/m3-synthetic-clips/jump/clip_manifest.json` (`2,526` bytes, SHA-256 `E3457C2976C3091B9C0D47FDCBF11293719CABE222C56E3C99C4B39F79C54AAC`)
+- **Hoja RGBA**: `artifacts/m3-synthetic-clips/jump/sheet.png` (`256 × 64` px, `604` bytes, SHA-256 `770DC5CF777D0AB9A016CDBF31E0C5E9D583973D9F14391829E7EBD735904F6E`)
+- **Bucle y duración**: `loop = false` (mantiene el último cuadro al terminar `0.36 s`), duraciones no uniformes = **`0.36 s`** (`360,000 µs`). En los cuadros `2` y `3`, `pivot_unity_norm.y < 0` sitúa el pivote `2..4` px por debajo del cuadro (pies elevados, igual que en Blasphemous).
+
+| # | Nombre | `t` (s) | Dur. (s) | `unity_rect` (`x,y,w,h`) | `orig` (`w×h`) | `crop` (`x,y,w,h`) | `pivot_unity` (`u, v`) | `pivot_top_left` (`px`) | `draw_offset` (`px`) |
+| ---: | --- | ---: | ---: | --- | :---: | --- | --- | --- | --- |
+| `0` | `synthetic_jump_0` | `0.00` | `0.06` | `(2, 10, 44, 52)` | `44 × 52` | `(8, 4, 29, 42)` | `(0.48863636, 0.11538462)` | `(21.5, 46.0)` | `(-13.5, -42.0)` |
+| `1` | `synthetic_jump_1` | `0.06` | `0.08` | `(50, 10, 44, 52)` | `44 × 52` | `(8, 4, 29, 40)` | `(0.48863636, 0.11538462)` | `(21.5, 46.0)` | `(-13.5, -42.0)` |
+| `2` | `synthetic_jump_2` | `0.14` | `0.10` | `(98, 10, 44, 52)` | `44 × 52` | `(8, 4, 29, 36)` | `(0.48863636, -0.03846154)` | `(21.5, 54.0)` | `(-13.5, -50.0)` |
+| `3` | `synthetic_jump_3` | `0.24` | `0.12` | `(146, 10, 44, 52)` | `44 × 52` | `(8, 4, 29, 35)` | `(0.48863636, -0.07692308)` | `(21.5, 56.0)` | `(-13.5, -52.0)` |
+
+### 6.3 Caída (`fall`, `clip_id = 3`, ejemplo de bucle)
+
+- **Manifiesto**: `artifacts/m3-synthetic-clips/fall/clip_manifest.json` (`1,978` bytes, SHA-256 `C67FE33A6F16083DACAD45BF844E0EE559E46AFDEC76C42D31CC8157727E3125`)
+- **Hoja RGBA**: `artifacts/m3-synthetic-clips/fall/sheet.png` (`256 × 64` px, `518` bytes, SHA-256 `9C7F60FB9C6A023C766B34D666B687295F5FD82086B7B7DE74AF7D90EE3C3B82`)
+- **Bucle y duración**: `loop = true`, `3` cuadros × `0.06 s` = **`0.18 s`** (`180,000 µs`, misma duración y cadencia que `Player_Fall` en PC).
+
+| # | Nombre | `t` (s) | Dur. (s) | `unity_rect` (`x,y,w,h`) | `orig` (`w×h`) | `crop` (`x,y,w,h`) | `pivot_unity` (`u, v`) | `pivot_top_left` (`px`) | `draw_offset` (`px`) |
+| ---: | --- | ---: | ---: | --- | :---: | --- | --- | --- | --- |
+| `0` | `synthetic_fall_0` | `0.00` | `0.06` | `(2, 10, 44, 52)` | `44 × 52` | `(8, 4, 29, 40)` | `(0.48863636, 0.11538462)` | `(21.5, 46.0)` | `(-13.5, -42.0)` |
+| `1` | `synthetic_fall_1` | `0.06` | `0.06` | `(50, 10, 44, 52)` | `44 × 52` | `(8, 4, 29, 40)` | `(0.48863636, 0.11538462)` | `(21.5, 46.0)` | `(-13.5, -42.0)` |
+| `2` | `synthetic_fall_2` | `0.12` | `0.06` | `(98, 10, 44, 52)` | `44 × 52` | `(7, 4, 30, 40)` | `(0.48863636, 0.11538462)` | `(21.5, 46.0)` | `(-14.5, -42.0)` |
+
+### 6.4 Deslizamiento (`dash`, `clip_id = 4`, ejemplo de final de clip)
+
+- **Manifiesto**: `artifacts/m3-synthetic-clips/dash/clip_manifest.json` (`3,022` bytes, SHA-256 `0A105C0419A9196EEA3F4BB6D987C12D0F5172451FD20CCC2FC3FCA11F52E9A5`)
+- **Hoja RGBA**: `artifacts/m3-synthetic-clips/dash/sheet.png` (`512 × 64` px, `676` bytes, SHA-256 `DA5B74AC5990DCBA612925300E0DD2BCC578445E3F1F4E97576A7E226701A116`)
+- **Bucle y duración**: `loop = false` (sujeta el cuadro final si el estado continúa), `5` cuadros = **`0.35 s`** (`350,000 µs`, duración activa de `DashRideBase`). Silueta baja agachada (`crop_h = 24 px`) con estela hacia atrás.
+- **Índice conjunto**: `artifacts/m3-synthetic-clips/clips_index.json` (SHA-256 `89A4A211765EFDD2D3A76EBC135F2779A44B8E72F0F4F57861E77209CE2C3624`).
+
+| # | Nombre | `t` (s) | Dur. (s) | `unity_rect` (`x,y,w,h`) | `orig` (`w×h`) | `crop` (`x,y,w,h`) | `pivot_unity` (`u, v`) | `pivot_top_left` (`px`) | `draw_offset` (`px`) |
+| ---: | --- | ---: | ---: | --- | :---: | --- | --- | --- | --- |
+| `0` | `synthetic_dash_0` | `0.00` | `0.06` | `(2, 30, 60, 32)` | `60 × 32` | `(6, 4, 48, 24)` | `(0.575, 0.125)` | `(34.5, 28.0)` | `(-28.5, -24.0)` |
+| `1` | `synthetic_dash_1` | `0.06` | `0.06` | `(66, 30, 60, 32)` | `60 × 32` | `(6, 4, 48, 24)` | `(0.575, 0.125)` | `(34.5, 28.0)` | `(-28.5, -24.0)` |
+| `2` | `synthetic_dash_2` | `0.12` | `0.07` | `(130, 30, 60, 32)` | `60 × 32` | `(6, 4, 48, 24)` | `(0.575, 0.125)` | `(34.5, 28.0)` | `(-28.5, -24.0)` |
+| `3` | `synthetic_dash_3` | `0.19` | `0.08` | `(194, 30, 60, 32)` | `60 × 32` | `(6, 4, 48, 24)` | `(0.575, 0.125)` | `(34.5, 28.0)` | `(-28.5, -24.0)` |
+| `4` | `synthetic_dash_4` | `0.27` | `0.08` | `(258, 30, 60, 32)` | `60 × 32` | `(6, 4, 48, 24)` | `(0.575, 0.125)` | `(34.5, 28.0)` | `(-28.5, -24.0)` |
+
+---
+
+## 7. Estados y Transiciones de Animación Observados en PC
+
+Verificados directamente en el IL de `AnimatorInyector` (`UpdateActions`, `Running`, `Jumping`, `CheckStuntFall`, `Dashing`), `DashBehaviour` y el `AnimatorController` `Player` (`animator_player_2359.yaml`):
+
+| Pose M3 (`CvanPose`) | Condiciones verificadas en `AnimatorInyector` / `Player` | Clip PC de referencia (`resources.assets`) | Transiciones y detalles por confirmar o diferidos en M3 |
+| --- | --- | --- | --- |
+| **`CVAN_IDLE` (`0`)** | `_isGrounded == true`, `ReachAxisThreshold == false` (`\|axis\| <= 0.4`), `!DASHING`, `!IS_CROUCH`, `!IS_HURT`, `!IS_DEAD`. `IdleAnimatonBehaviour` limpia `StandUpAfterDash` y `CrouchAfterDash`. | `Player_Idle` (`2223`, `1.17 s`, `loop = true`) | En PC existen `Run Stop -> Idle`, `Landing -> Idle`, `Dash_Stop -> Idle`, `IdleMode` (espera larga) y `DialogueMode` (`Sheathed`), todos diferidos en M3. |
+| **`CVAN_RUN` (`1`)** | `_isGrounded == true` y `ReachAxisThreshold == true` (`\|axis\| > 0.4`, con `!IsDashAnimRunning && !IsHurt && !IsClimbingLadder`): activa `RUN_STEP = true` y `RUNNING = true`, y orienta al personaje. | `Player_Run` (`2265`, `0.56 s`, `loop = true`, `14` cuadros) | En PC la entrada pasa por `Run Step -> Run Start -> Run` y sale por `Run Stop`; tras dash usa `Start_Run_After_Dash`. En M3 el cambio entre `Idle` y `Run` es directo. |
+| **`CVAN_JUMP` (`2`)** | `!_isGrounded && _isJumpReady && !IsFalling` (sin escalera/saliente): dispara `FORWARD_JUMP` si `ReachAxisThreshold` (`\|axis\| > 0.4`) o `IsJumpWhileDashing`, o `JUMP` si parte sin dirección. | `Player_Jump` (`2226`, `0.64 s`, `loop = true` en clip, transición en AC por `FALLING`/`GROUNDED`) | `Player_Jump_Forward` (`2235`) y `FallingForwardBehaviour` (que ensancha/desplaza la caja horizontal al saltar corriendo) quedan por inspeccionar antes de M4 si afectan cornisas estrechas. |
+| **`CVAN_FALL` (`3`)** | En `CheckStuntFall()`: `!_isGrounded` y **`VSpeed <= -0.1 u/s`** (`+3.2 px/s` hacia abajo en pantalla) → `IsFalling = true`, `FALLING = true`. Al aterrizar (`_isGrounded == true`), `FALLING = false`. | `Player_Fall` (`2224`, `0.18 s`, `loop = true`) | `Landing` (`2237`), `Landing Running` (`2238`) y `HardLanding` (`IsFallingStunt`, superado `MaxVSpeedFallStunt`) no tienen estado separado en `CvanPose` M3. |
+| **`CVAN_DASH` (`4`)** | En `Dashing()`: pulsación de `Dash`, `!Jump`, `Dash.ReadyToUse` (CD `1.0 s`), `!Blocked`, `!StandUpAfterDash`, `!IsHurt`, `!Dead`, `!IsFallingStunt`, `!IsGrabbingCliffLede` → dispara trigger `DASH`, `DASHING = true` y `Ability.Cast()`. | `penitent_dodge_anim` (`2204`, `0.78 s`, `loop = false`) | **Hallazgo clave**: la física de impulso dura **`0.35 s`** (`DashRideBase`), pero `penitent_dodge_anim` dura **`0.78 s`** (`DashBehaviour` bloquea `"PLAYER_LOGIC"` desde `OnStateEnter` hasta `OnStateExit`, con cancelación temprana a carrera/agacharse solo desde `normalizedTime > 0.5`, a salto desde `> 0.1`, y `AddExtraDash` desde `> 0.9` si `IsUpperBlocked`). Quedan por extraer los valores numéricos de `animator_player_2359` state timings (`Dash_Stop`). |
+
+---
+
+## 8. Cadencia Real de PC y Comparación de los 4 Casos de Movimiento
+
+### 8.1 Cadencia real verificada que gobierna al controlador en PC
+
+1. **`SmartCollider2D.m_updateMode = 1` (`OnUpdate`)** en `smart_collider_25015.yaml` y **`PlatformCharacterController.Update()`** invocan **`PlatformCharacterPhysics.UpdatePhysics(Time.deltaTime)`** en cada frame de **`Update()`**, **no** en `FixedUpdate()`.
+2. Aunque `TimeManager` (`globalgamemanagers` PID `8`) fija `fixedTimestep = 0.02 s` (`50 Hz`), ese paso fijo no gobierna la integración de `PlatformCharacterController` ni del `SmartPlatformCollider` del Penitente.
+3. En `GenericElements` (`level1`), el `GameObject` activo **`Game UI`** tiene habilitado **`Framework.FrameworkCore.FpsLimiter`** (`mb_pid = 10083`), que en `Start()` fija `TargetFrameRate = 60`, `TargetDeltaTime = 1/60 s` y `Application.targetFrameRate = 60`:
+   - Si `QualitySettings.vSyncCount == 0`, `Update()` mantiene `Application.targetFrameRate = 60` (`dt ≈ 1/60 s = 16.67 ms`).
+   - Si `QualitySettings.vSyncCount != 0`, `LateUpdate()` ejecuta `ForceDeltaTimeDelay()`, que calcula `Thread.Sleep((int)((1/60 - TimeTaken) * 1000))` si el frame tardó menos de `16.67 ms`. En monitores `60 Hz` equivale a `60 FPS`; en monitores de mayor tasa con VSync (`74 Hz` / `144 Hz` detectados en este equipo), `Thread.Sleep` entero + espera de VBlank introduce jitter en `Time.deltaTime`.
+
+### 8.2 Comparación reproducible en plano desocupado (`t = 0` en el evento de entrada)
+
+**Método, escala e incertidumbre**:
+- **Escala**: `32.0 px/u` (`+X` derecha, `+Y` abajo en px de referencia).
+- **Origen de la referencia PC**: ejecución exacta paso a paso del bytecode IL verificado de `PlatformCharacterInput`, `PlatformCharacterController`, `PlatformCharacterPhysics` (`float32` en temporizadores de entrada/dash como Unity C#) y `Dash` mediante `local-assets/m3/sim_pc_movement_reference.py` (trazas completas guardadas en `local-assets/m3/pc-traces/`). **No se ejecutó ni inyectó `Blasphemous.exe`** en esta sesión (solo lectura de Steam para no alterar partidas locales).
+- **Comparación con motor**: ejecutada contra las ecuaciones exactas de `engine/movement.c` (`MOVEMENT_PC` a `60 Hz`).
+- **Incertidumbre**: en modelo `60 Hz`, la cuantización de disparo de eventos discretos es `±1` paso (`±16.67 ms`). Se incluye además la sensibilidad a `74 Hz` y `144 Hz` para mostrar cómo cambia el desplazamiento cuando `Time.deltaTime` varía en PC (mientras `engine/movement.c` va siempre fijo a `60 Hz`).
+
+| Caso mínimo (`t = 0` = evento) | PC modelo `60 Hz` (bytecode) | `engine/movement.c` (`MOVEMENT_PC`, `60 Hz`) | Sensibilidad PC (`74 Hz` / `144 Hz`) | Diferencia / hallazgo |
+| --- | --- | --- | --- | --- |
+| **1. Frenado al soltar eje desde crucero (`160 px/s`)** | Velocidad post-drag en crucero `133.33 px/s`; cae `< 1 px/s` en **`0.450 s`** (`27` pasos) tras **`13.236 px`** (asíntota `13.333 px`). | Corte explícito `fabs(vx) < 1.0` → **`vx = 0`** en **`0.450 s`** (`27` pasos) con **`13.236 px`**. | `74 Hz`: `0.459 s`, `13.739 px` (`13.838` asínt.).<br>`144 Hz`: `0.486 s`, `14.792 px` (`14.888` asínt.). | **Coincidencia exacta a `60 Hz`**. A mayor `FPS` en PC, `vel.x` conserva más fracción tras `clamp * (1 - drag*dt)` y desliza hasta `+1.56 px` más. |
+| **2. Inversión de dirección en el aire (`+1 → -1` en `t = 0`)** | Cruza `vx = 0` en **`0.033 s`** (`2` pasos), sobreimpulso **`+1.630 px`**, alcanza crucero inverso en **`0.067 s`** (`x = -1.720 px`), aterriza en **`-121.720 px`**. | Cruza `vx = 0` en **`0.033 s`** (`2` pasos), sobreimpulso **`+1.630 px`**, crucero inverso en **`0.067 s`** (`x = -1.720 px`), aterriza en **`-121.720 px`**. | `74 Hz`: `vx=0` en `0.027 s`, `+1.853 px`, aterriza `-122.754 px`.<br>`144 Hz`: `vx=0` en `0.028 s`, `+2.028 px`, aterriza `-121.617 px`. | **Coincidencia exacta a `60 Hz`**. La inversión aérea de PC es muy rápida (~`2` frames) por `airborneAcc = 4800 px/s²` + `drag = 10 s⁻¹`. |
+| **3a. Salto corto (toque `1` paso / `4` pasos = `67 ms`)** | `1` paso: ápice **`56.162 px`** en `0.350 s`, aire `0.700 s`.<br>`4` pasos: ápice **`61.060 px`** en `0.367 s`, aire `0.733 s`. | `1` paso: ápice **`56.162 px`** en `0.350 s`, aire `0.700 s`.<br>`4` pasos: ápice **`61.060 px`** en `0.367 s`, aire `0.733 s`. | Escala con duración física del toque (`0.25 s` tope). | **Coincidencia exacta a `60 Hz`**. (Nota: un cálculo sin ningún frame de `jumpingAcc` daría `54.40 px`, pero `PlatformCharacterInput` siempre da al menos `1` frame al pulsar). |
+| **3b. Salto mantenido (`>= 0.25 s`)** | `15` pasos de empuje (`0.25000003 s >= 0.25 s` en `f32`): ápice **`74.533 px`** en **`0.417 s`**, aire **`0.833 s`** (`50` pasos). | `jump_steps = 15`: ápice **`74.533 px`** en **`0.417 s`**, aire **`0.833 s`** (`50` pasos). | `74 Hz`: `74.897 px`, `0.838 s`.<br>`144 Hz`: `74.555 px`, `0.826 s`. | **Coincidencia exacta a `60 Hz`**. (Advertencia: un acumulador `float64` daría `16` pasos `75.424 px` por `15/60 < 0.25` en binario; `float32` y `engine/movement.c` coinciden en `15`). |
+| **4. Deslizamiento con `B` desde reposo (`0.35 s`)** | `Dash.OnUpdate` suma `dt` antes de comparar `>= 0.35 s` y llama `StopCast()`: `20` pasos integrados a `416 px/s` + `1` paso frenado (`0.35 s`: `114.550 px`, `vx = 133.333 px/s`); distancia total sin nueva entrada = **`127.873 px`**. | `slide_steps = 21` integra **`21` pasos** a `416 px/s` (`0.35 s`: `118.817 px`, `vx = 402.133 px/s`), luego decae hasta **`134.720 px`** (`+6.847 px` respecto a PC `20+1`). | `74 Hz`: `115.909 px` fin dash / `129.734 px` total.<br>`144 Hz`: `118.771 px` / `133.642 px`. | **Dos diferencias reales**: (1) `1` paso de límite (`+6.85 px` en `engine/movement.c` por el orden `AddDashForce`→`StopCast` vs `slide_steps = 21`); (2) en PC, `DashBehaviour` bloquea movimiento normal hasta `penitent_dodge_anim` (`0.78 s`, cancelable desde `> 0.39 s`), mientras en 3DS el control se libera al terminar el dash (`0.35 s`). |
+
+### 8.3 Protocolo para medición empírica en vivo en PC (si se requiere verificación en vídeo)
+
+La observación del responsable en PC sirve como referencia cualitativa hasta registrar vídeo con estas condiciones reproducibles:
+1. Situar al Penitente en el tramo plano este de `D17Z01S01` (`x ∈ [1408, 1792]`, `384 px` libres en piedra plana) sin amuletos de velocidad (`IncreaseSpeedBeadEffect`).
+2. Grabar a `60 FPS` sin escala (`1920 × 1080` entero = `3×` de `640 × 360` virtual, `1 u = 96 px` en vídeo → `1 px ref = 3 px vídeo`, incertidumbre `±1 frame = ±16.7 ms`, `±1 px ref`).
+3. Ejecutar los 4 casos por separado desde reposo o velocidad constante, alineando `t = 0` en el primer frame donde cambia el estado visual (`Run`, `Jump`, `Dash`, o pérdida de pose al soltar).
+
 
