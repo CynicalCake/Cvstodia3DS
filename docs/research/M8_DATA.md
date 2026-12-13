@@ -1,6 +1,6 @@
 # M8 · Zona de 3 Salas, Dos Atlas Originales, Registro PC y Grafo Privado
 
-> **Estado**: **Entregables de datos M8 listos** (fixture plano del primer cruce en `artifacts/m8/research/fixture/`, zona jugable de 3 salas + 2 atlas originales + paquete reproducible `artifacts/m8/research/data/`, registro de evidencias PC `artifacts/m8/research/pc_reference_register.json`, pendiente Sección 6 de grafo privado Graphify).
+> **Estado**: **Entregables M8 completos** (fixture plano en `artifacts/m8/research/fixture/`, zona jugable de 3 salas + 2 atlas originales + paquete reproducible `artifacts/m8/research/data/`, registro de evidencias PC `artifacts/m8/research/pc_reference_register.json` y grafo privado Graphify verificado en `artifacts/graphify/`).
 >
 > **Fecha**: 2026-12-13
 >
@@ -152,4 +152,34 @@ python -m pytest -v tests/converters/
 
 ## 6. Grafo Privado de Desarrollo (Graphify)
 
-*(Pendiente de completar tras la construcción, actualización incremental y ejecución de las 5 consultas contractuales sobre `artifacts/graphify/`.)*
+### 6.1 Plugin, corpus deduplicado y antecedentes
+
+- **Instalación verificada**: `Graphify-Labs/graphify` (`464e551a`) instalado como `graphifyy==0.9.129` (`uv tool install`) y habilidades refrescadas (`antigravity-windows`, `agents`, `gemini`, `claude`); todo resultado permanece fuera de Git en `artifacts/graphify/`.
+- **Ensamblaje del corpus (`artifacts/graphify/build_corpus.py` -> `corpus_manifest.json`)**: `133` archivos con una única copia por ruta:
+
+| Origen | Revision (`short` / completa) | Alcance incluido | Archivos |
+|---|---|---|---:|
+| `main` (`project`) | `d9899d1` (`d9899d16531b2ab9db06eb76d82167fa1b5cc2e6`) | `AGENTS.md`, `README.md`, `docs/*.md`, `prompts/*.md` | `16` |
+| `engine` (`codex-workspace`) | `7334204` (`7334204d6c34bc3957d0f3b3302285747843b00c`) | `engine/`, `platform/`, `scripts/build/`, `tests/engine/`, `docs/engine/` | `71` |
+| `research` (`antigravity-workspace`) | `7280658` (`7280658d0e04ae9bcf6d00601a1f537ed86b3c60`) | `converters/`, `tests/converters/`, `docs/research/` | `41` |
+| Fichas privadas (`meta_cards/*.md`) | `7280658` | Resúmenes propios de `local-assets/` (`m1`, `m2`, `m3`, `m7`) y entregables M8 | `5` |
+
+- **Fuentes omitidas (con motivo)**: `.gitignore` y `scripts/build/.gitattributes` (configuración Git), `local-assets/` crudos (PNGs/YAML/AssetRipper logs/binarios T3X-CV* resumidos mediante las 5 fichas), `references/HK3DS/` (repositorio de referencia externo), `E:/SteamLibrary/steamapps/common/Blasphemous/Blasphemous_Data/` (instalación comercial propietaria), `artifacts/m8/` binarios/previsualizaciones y `E:/Proyectos/3ds-ports/Herramientas/`.
+
+### 6.2 Métricas del grafo y actualización incremental
+
+- **Salidas generadas en `artifacts/graphify/graphify-out/`**: `graph.json`, `GRAPH_REPORT.md`, `graph.html` y `manifest.json` (más `artifacts/graphify/corpus_manifest.json` y `artifacts/graphify/query_results.md`).
+- **Métricas observadas**: `112` archivos analizados (`68` código AST + `44` documentos/fichas, `~124,478` palabras, `0` archivos omitidos como sensibles), **`947` nodos**, **`2991` aristas**, **`35` comunidades** etiquetadas, `93% EXTRACTED · 7% INFERRED · 0% AMBIGUOUS`, `0` ciclos de importación y **`0` aristas semánticas colgantes** (`434` referencias AST externas a cabeceras estándar/3DS materializadas por Graphify).
+- **Prueba de actualización incremental (`detect_incremental`)**: tras añadir la línea de verificación al fichero `meta_cards/m8_deliverables_and_pc_register.md`, `detect_incremental` detectó **`1`** cambio (`{'document': 1}`); tras re-exportar grafo, manifiesto e informe, una segunda ejecución devolvió **`0`** cambios y `0` eliminaciones.
+
+### 6.3 Consultas contractuales verificadas (`--budget 1200` y `graphify path`)
+
+Todas las consultas se ejecutaron desde `artifacts/graphify/` con `--budget 1200` y quedaron archivadas en `artifacts/graphify/query_results.md`:
+
+| Consulta (`docs/M8.md`) | Evidencia en grafo (`query` / `path`) | Símbolos y archivos verificados |
+|---|---|---|
+| 1. Emisor y lector de `zone.txt` (`CVZONE 1`) | `CVZONE 1 zone.txt Format` ↔ `m8_zone.py` ↔ `test_m8_zone.py` (`1` salto `EXTRACTED`); antecedente `m6_enter()` | **Emite/valida (`research` `7280658`)**: `parse_zone_txt()`, `serialize_zone_txt()`, `validate_zone_data()` en `m8_zone.py` + `pack_m8_zone()` en `m8_assets.py`. **Lectura (`engine` `7334204`)**: aún sin lector C de `CVZONE 1`; antecedente M6 en `engine/m6.c` (`m6_enter()`). |
+| 2. Ventana de daño para `CVAN` del jugador | `Player CVAN Attack Damage Window vs Visual Clip` -> `test_attack()` -> `combat_step()` (`2` saltos) y `CVAN 1` -> `combat_player_hitbox()` (`3` saltos) | `engine/combat.c` (`player_timing[] = {windup=4, active=6, recovery=10}`, `combat_step()`, `combat_player_hitbox()`, `overlaps()`): daño limitado a los `6` pasos activos (`4..9`), nunca a todo el giro (`20` pasos). |
+| 3. Prueba de estado al cambiar de sala | `Room Transition Session & State Preservation` -> `assert_arrival()` <- `test_m6.c` -> `test_rooms()` (`3` saltos `EXTRACTED`) | `tests/engine/test_m6.c` (`test_rooms()`, `assert_arrival()`, `walk_to_door()` llamando a `m6_enter()`): conserva HP jugador/objetivo y posición/orientación del enemigo; limpia velocidad y estados transitorios. |
+| 4. Diferencias de `dash` abiertas frente a PC | `Open Dash Differences vs PC Reference` <- `trace_m3_pc.c` (`1` salto `INFERRED 0.95`) + `movement_step()` | `engine/movement.c` (`22` pasos vs `21` en PC `60 Hz`, `+6.85 px`), desacople `0.78 s` `penitent_dodge_anim` (`>0.39 s` cancel en `DashBehaviour`) vs `0.35 s` `DashRideBase`, y captura de vídeo `measurement` aún pendiente. |
+| 5. Recursos faltantes por pose en datos locales | `Missing Local PC Pose Assets Per Pose` -> `test_m7.c` (`1` salto `EXTRACTED`) + `audit_local_package()` (`m7_local.py`) | Solo `run` (`1`) está completo; `idle`/`jump`/`fall`/`dash` tienen YAML pero carecen de PNGs y `clip_manifest.json`; ataque terrestre (`5..7`) sin YAML ni sprites/eventos; `down` (`8`) y enemigo (`9..14`) ausentes localmente. |
