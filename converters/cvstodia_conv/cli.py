@@ -14,6 +14,7 @@ from .m2_room import convert_m2_room, generate_synthetic_m2_fixture, read_cvly
 from .m3_clips import SYNTHETIC_CLIP_POSES, generate_synthetic_m3_clips
 from .m3_collision import convert_m3_collision, generate_synthetic_m3_fixture, read_cvco
 from .m4_combat import generate_m4_combat_manifest, validate_m4_target_manifest
+from .m5_artpack import generate_m5_art_sources, pack_m5_sd, read_cvan
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -72,7 +73,24 @@ def main(argv: list[str] | None = None) -> int:
     m4v = sub.add_parser("m4-validate-manifest", help="Validate an M4 combat target_manifest.json file")
     m4v.add_argument("manifest", type=Path, help="Input target_manifest.json path")
 
-    ins = sub.add_parser("inspect", help="Inspect a .cvsp, .cvrm, .cvsm, .cvly, or .cvco binary file")
+    m5g = sub.add_parser("m5-generate-art", help="Generate original M5 external manifests and PNG sources")
+    m5g.add_argument("output_dir", type=Path, help="Directory where pack_manifest.json, room/, and clips/ are written")
+    m5g.add_argument(
+        "--variant",
+        choices=["minimal", "complete"],
+        default="complete",
+        help="Art variant to generate (default: complete)",
+    )
+
+    m5p = sub.add_parser("m5-pack-sd", help="Convert external manifests and PNGs into an M4-compatible SD package")
+    m5p.add_argument("pack_manifest", type=Path, help="Input pack_manifest.json path")
+    m5p.add_argument("output_dir", type=Path, help="Output directory where sd/ and the SD ZIP are written")
+    m5p.add_argument("--executable", type=Path, default=None, help="Optional boot.3dsx executable to include")
+    m5p.add_argument("--sd-subdir", default="3ds/cvstodia-m5", help="Relative directory inside sd/ and ZIP (default: 3ds/cvstodia-m5)")
+    m5p.add_argument("--zip", dest="zip_path", type=Path, default=None, help="Optional output ZIP path")
+    m5p.add_argument("--wsl-distro", default="Ubuntu", help="WSL distro providing tex3ds (default: Ubuntu)")
+
+    ins = sub.add_parser("inspect", help="Inspect a .cvsp, .cvrm, .cvsm, .cvly, .cvco, or .cvan binary file")
     ins.add_argument("file", type=Path)
 
     args = parser.parse_args(argv)
@@ -128,6 +146,21 @@ def main(argv: list[str] | None = None) -> int:
         res = validate_m4_target_manifest(data)
         print(json.dumps(res, indent=2))
         return 0
+    if args.cmd == "m5-generate-art":
+        res = generate_m5_art_sources(args.output_dir, variant=args.variant)
+        print(json.dumps(res, indent=2))
+        return 0
+    if args.cmd == "m5-pack-sd":
+        res = pack_m5_sd(
+            args.pack_manifest,
+            args.output_dir,
+            executable=args.executable,
+            sd_subdir=args.sd_subdir,
+            zip_path=args.zip_path,
+            wsl_distro=args.wsl_distro,
+        )
+        print(json.dumps(res, indent=2))
+        return 0
     if args.cmd == "inspect":
         raw = args.file.read_bytes()
         magic = raw[:4]
@@ -150,6 +183,10 @@ def main(argv: list[str] | None = None) -> int:
                 del info["pieces"]
         elif magic == b"CVCO":
             info = read_cvco(raw)
+            info["size_bytes"] = len(raw)
+            info["sha256"] = hashlib.sha256(raw).hexdigest().upper()
+        elif magic == b"CVAN":
+            info = read_cvan(raw)
             info["size_bytes"] = len(raw)
             info["sha256"] = hashlib.sha256(raw).hexdigest().upper()
         else:
