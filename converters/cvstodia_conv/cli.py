@@ -15,6 +15,7 @@ from .m3_clips import SYNTHETIC_CLIP_POSES, generate_synthetic_m3_clips
 from .m3_collision import convert_m3_collision, generate_synthetic_m3_fixture, read_cvco
 from .m4_combat import generate_m4_combat_manifest, validate_m4_target_manifest
 from .m5_artpack import generate_m5_art_sources, pack_m5_sd, read_cvan
+from .m6_fixture import generate_m6_fixture_manifest, validate_m6_fixture_manifest
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -90,6 +91,16 @@ def main(argv: list[str] | None = None) -> int:
     m5p.add_argument("--zip", dest="zip_path", type=Path, default=None, help="Optional output ZIP path")
     m5p.add_argument("--wsl-distro", default="Ubuntu", help="WSL distro providing tex3ds (default: Ubuntu)")
 
+    m6f = sub.add_parser("m6-fixture-manifest", help="Generate the M6 two-room sentinel and door fixture manifest")
+    m6f.add_argument("output_dir", type=Path, help="Output directory where m6-fixture.json is written")
+    m6f.add_argument("--room-a-cvco", type=Path, default=None, help="Optional Room A room.cvco path for SHA-256/geometry cross-check")
+    m6f.add_argument("--room-b-cvco", type=Path, default=None, help="Optional Room B room.cvco path for SHA-256/geometry cross-check")
+
+    m6v = sub.add_parser("m6-validate-manifest", help="Validate an M6 m6-fixture.json manifest against CVCO geometry")
+    m6v.add_argument("manifest", type=Path, help="Input m6-fixture.json path")
+    m6v.add_argument("--room-a-cvco", type=Path, default=None, help="Optional Room A room.cvco path to cross-check")
+    m6v.add_argument("--room-b-cvco", type=Path, default=None, help="Optional Room B room.cvco path to cross-check")
+
     ins = sub.add_parser("inspect", help="Inspect a .cvsp, .cvrm, .cvsm, .cvly, .cvco, or .cvan binary file")
     ins.add_argument("file", type=Path)
 
@@ -158,6 +169,23 @@ def main(argv: list[str] | None = None) -> int:
             sd_subdir=args.sd_subdir,
             zip_path=args.zip_path,
             wsl_distro=args.wsl_distro,
+        )
+        print(json.dumps(res, indent=2))
+        return 0
+    if args.cmd == "m6-fixture-manifest":
+        res = generate_m6_fixture_manifest(
+            args.output_dir,
+            room_a_cvco=args.room_a_cvco,
+            room_b_cvco=args.room_b_cvco,
+        )
+        print(json.dumps(res, indent=2))
+        return 0
+    if args.cmd == "m6-validate-manifest":
+        data = json.loads(args.manifest.read_text(encoding="utf-8"))
+        res = validate_m6_fixture_manifest(
+            data,
+            room_a_cvco=args.room_a_cvco,
+            room_b_cvco=args.room_b_cvco,
         )
         print(json.dumps(res, indent=2))
         return 0
