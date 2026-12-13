@@ -11,6 +11,7 @@ from pathlib import Path
 from .formats import convert_room_manifest, convert_sprite_manifest, read_cvrm, read_cvsp
 from .m1_sprite import convert_m1_sprite, generate_synthetic_m1_fixture, read_cvsm
 from .m2_room import convert_m2_room, generate_synthetic_m2_fixture, read_cvly
+from .m3_clips import SYNTHETIC_CLIP_POSES, generate_synthetic_m3_clips
 from .m3_collision import convert_m3_collision, generate_synthetic_m3_fixture, read_cvco
 
 
@@ -53,6 +54,15 @@ def main(argv: list[str] | None = None) -> int:
     m3s.add_argument("output_dir", type=Path, help="Output directory where room.cvco (and manifest.json) are written")
     m3s.add_argument("--no-manifest", action="store_true", help="Do not write manifest.json alongside room.cvco")
 
+    m3c = sub.add_parser("m3-synthetic-clips", help="Generate M3 synthetic animation clip manifests and PNG sheets")
+    m3c.add_argument("output_dir", type=Path, help="Output directory where <pose>/clip_manifest.json and sheet.png are written")
+    m3c.add_argument(
+        "--pose",
+        choices=[*SYNTHETIC_CLIP_POSES, "all"],
+        default="all",
+        help="Which pose to generate (default: all)",
+    )
+
     ins = sub.add_parser("inspect", help="Inspect a .cvsp, .cvrm, .cvsm, .cvly, or .cvco binary file")
     ins.add_argument("file", type=Path)
 
@@ -93,6 +103,11 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if args.cmd == "m3-synthetic":
         res = generate_synthetic_m3_fixture(args.output_dir, write_manifest=not args.no_manifest)
+        print(json.dumps(res, indent=2))
+        return 0
+    if args.cmd == "m3-synthetic-clips":
+        poses = SYNTHETIC_CLIP_POSES if args.pose == "all" else (args.pose,)
+        res = generate_synthetic_m3_clips(args.output_dir, poses=poses)
         print(json.dumps(res, indent=2))
         return 0
     if args.cmd == "inspect":

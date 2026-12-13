@@ -221,3 +221,59 @@ Para pasar del sprite estático M1 (`sprite.cvsm` + `sprite.t3x`) al primer clip
 - En la prueba inicial de animación con `Player_Run`, `clip_count = 1` (`clip_id = 1`, `loop = 1`, `frame_count = 14`), manteniendo el pivote exacto en los pies `(x_feet, y_feet)` y aplicando el escalado `5/8` de viewport de M1/M2. Queda pendiente de acuerdo con `engine` antes de generar el binario definitivo.
 
 *(Referencia secundaria extraída en `local-assets/m3/raw/` para los siguientes estados tras validar `Player_Run`: `Player_Idle` PID `2223` `1.17 s` en bucle, `Player_Jump` PID `2226` `0.64 s`, `Player_Fall` PID `2224` `0.18 s` en bucle, `penitent_dodge_anim` PID `2204` `0.78 s`.)*
+
+---
+
+## 6. Manifiestos Sintéticos de Animación para Pruebas (`CVAN` v1)
+
+Generados con arte propio determinista mediante `converters.cvstodia_conv.m3_clips` (`python -m converters.cvstodia_conv.cli m3-synthetic-clips ..\artifacts\m3-synthetic-clips --pose ...`), siguiendo el mismo esquema de `clip_manifest.json` de `Player_Run` y compatibles directamente con `scripts/build/pack-m3-run.py` y `engine/cvan.c` (`32.0` PPU).
+
+### 6.1 Entrega temprana: Reposo (`idle`, `clip_id = 0`)
+
+- **Manifiesto**: `artifacts/m3-synthetic-clips/idle/clip_manifest.json` (`2,488` bytes, SHA-256 `2DAE693734244C85F13D368A33B47EC5B33570889875CCE18A93D00A9449E74D`)
+- **Hoja RGBA**: `artifacts/m3-synthetic-clips/idle/sheet.png` (`256 × 64` px, `506` bytes, SHA-256 `09378D3CADE5461F257D0089A292D4BBB7D5C12DB045674B06858E9CE6DF99B0`)
+- **Bucle y duración**: `loop = true`, `4` cuadros × `0.18 s` = **`0.72 s`** (`720,000 µs`).
+
+| # | Nombre | `t` (s) | Dur. (s) | `unity_rect` (`x,y,w,h`) | `orig` (`w×h`) | `crop` (`x,y,w,h`) | `pivot_unity` (`u, v`) | `pivot_top_left` (`px`) | `draw_offset` (`px`) |
+| ---: | --- | ---: | ---: | --- | :---: | --- | --- | --- | --- |
+| `0` | `synthetic_idle_0` | `0.00` | `0.18` | `(2, 14, 40, 48)` | `40 × 48` | `(8, 6, 23, 36)` | `(0.4875, 0.125)` | `(19.5, 42.0)` | `(-11.5, -36.0)` |
+| `1` | `synthetic_idle_1` | `0.18` | `0.18` | `(46, 14, 40, 48)` | `40 × 48` | `(8, 6, 23, 36)` | `(0.4875, 0.125)` | `(19.5, 42.0)` | `(-11.5, -36.0)` |
+| `2` | `synthetic_idle_2` | `0.36` | `0.18` | `(90, 14, 40, 48)` | `40 × 48` | `(8, 6, 23, 36)` | `(0.4875, 0.125)` | `(19.5, 42.0)` | `(-11.5, -36.0)` |
+| `3` | `synthetic_idle_3` | `0.54` | `0.18` | `(134, 14, 40, 48)` | `40 × 48` | `(8, 6, 23, 36)` | `(0.4875, 0.125)` | `(19.5, 42.0)` | `(-11.5, -36.0)` |
+
+Ejemplo mínimo de cabecera y cuadro `0` en `artifacts/m3-synthetic-clips/idle/clip_manifest.json`:
+
+```json
+{
+  "clip_id": 0,
+  "pose": "idle",
+  "clip_name": "Synthetic_Idle",
+  "loop": true,
+  "sample_rate_hz": 100.0,
+  "duration_s": 0.72,
+  "frame_count": 4,
+  "source_sheet": {
+    "path": "sheet.png",
+    "size": [256, 64],
+    "sha256": "09378D3CADE5461F257D0089A292D4BBB7D5C12DB045674B06858E9CE6DF99B0"
+  },
+  "frames": [
+    {
+      "index": 0,
+      "name": "synthetic_idle_0",
+      "time_s": 0.0,
+      "duration_s": 0.18,
+      "ppu": 32.0,
+      "unity_rect": [2.0, 14.0, 40.0, 48.0],
+      "orig_size": [40, 48],
+      "crop": [8, 6, 23, 36],
+      "pivot_unity_norm": [0.4875, 0.125],
+      "pivot_top_left_px": [19.5, 42.0],
+      "draw_offset_px": [-11.5, -36.0]
+    }
+  ]
+}
+```
+
+*`jump`, `fall`, `dash`, auditoría de transiciones en PC y comparación de los 4 casos de movimiento en curso (siguiente commit).*
+

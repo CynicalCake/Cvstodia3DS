@@ -37,6 +37,13 @@ from .m2_room import (
     project_piece_screen,
     read_cvly,
 )
+from .m3_clips import (
+    CVAN_POSES,
+    SYNTHETIC_CLIP_POSES,
+    generate_synthetic_m3_clip,
+    generate_synthetic_m3_clips,
+    validate_clip_manifest,
+)
 from .m3_collision import (
     CVCO_HEADER_STRUCT,
     CVCO_MAGIC,
@@ -55,6 +62,7 @@ from .m3_collision import (
 
 __all__ = [
     "COLLIDER_KINDS",
+    "CVAN_POSES",
     "CVCO_HEADER_STRUCT",
     "CVCO_MAGIC",
     "CVCO_RECORD_STRUCT",
@@ -70,6 +78,7 @@ __all__ = [
     "CVSM_MAGIC",
     "CVSM_STRUCT",
     "CVSM_VERSION",
+    "SYNTHETIC_CLIP_POSES",
     "TEX_FMT_RGBA8",
     "TEX_FMT_RGB565",
     "TEX_FMT_RGBA4",
@@ -84,6 +93,8 @@ __all__ = [
     "convert_sprite_manifest",
     "generate_synthetic_m1_fixture",
     "generate_synthetic_m2_fixture",
+    "generate_synthetic_m3_clip",
+    "generate_synthetic_m3_clips",
     "generate_synthetic_m3_fixture",
     "pack_cvco",
     "pack_cvly",
@@ -98,4 +109,5 @@ __all__ = [
     "synthetic_m3_manifest",
     "unity_pivot_to_top_left_px",
     "unity_to_cvco_px",
+    "validate_clip_manifest",
 ]
